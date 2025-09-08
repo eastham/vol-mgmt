@@ -1,0 +1,326 @@
+{% extends 'base.html' %}
+
+{% block title %}Calendar Signup - Volunteer Management{% endblock %}
+
+<!-- FullCalendar Global Bundle (JS & CSS) -->
+<link href="https://cdn.jsdelivr.net/npm/@fullcalendar/core@latest/main.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fullcalendar/daygrid@latest/main.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fullcalendar/timegrid@latest/main.min.css" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/@fullcalendar/core@latest/main.global.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@fullcalendar/daygrid@latest/main.global.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@fullcalendar/timegrid@latest/main.global.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@fullcalendar/interaction@latest/main.global.min.js"></script>
+
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-purple-600 to-indigo-600 rounded-lg shadow-lg p-6 text-white mb-8">
+        <h1 class="text-3xl font-bold mb-2">Shift Calendar</h1>
+        {% if current_event %}
+            <p class="text-purple-200">{{ current_event.name }} • {{ current_event.start_date }} - {{ current_event.end_date }}</p>
+        {% endif %}
+    </div>
+
+    <!-- Controls -->
+    <div class="bg-white rounded-lg shadow mb-6 p-6">
+        <div class="flex justify-between items-center">
+            <div class="flex items-center space-x-4">
+                <!-- Team Filter -->
+                <label for="team-filter" class="text-sm font-medium text-gray-700">Filter by Team:</label>
+                <select id="team-filter" class="border border-gray-300 rounded-md px-3 py-2 text-sm">
+                    <option value="">All Teams</option>
+                    {% for membership in my_teams %}
+                        <option value="{{ membership.team.id }}">{{ membership.team.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="flex items-center space-x-4">
+                <!-- View Toggle -->
+                <div class="flex bg-gray-100 rounded-lg p-1">
+                    <button id="month-view" class="px-3 py-1 text-sm font-medium text-gray-700 bg-white rounded shadow-sm">Month</button>
+                    <button id="week-view" class="px-3 py-1 text-sm font-medium text-gray-500 hover:text-gray-700">Week</button>
+                    <button id="day-view" class="px-3 py-1 text-sm font-medium text-gray-500 hover:text-gray-700">Day</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Calendar Container -->
+    <div class="bg-white rounded-lg shadow p-6">
+        <div id="calendar"></div>
+    </div>
+
+    <!-- Shift Details Modal -->
+    <div id="shift-modal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+        <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-2/3 lg:w-1/2 shadow-lg rounded-md bg-white">
+            <div class="mt-3">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-medium text-gray-900" id="modal-title">Shift Details</h3>
+                    <button id="close-modal" class="text-gray-400 hover:text-gray-600">
+                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+                <div id="modal-content">
+                    <!-- Shift details will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const calendarEl = document.getElementById('calendar');
+    let calendar;
+
+    // Initialize FullCalendar
+    calendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: 'dayGridMonth',
+        headerToolbar: {
+            left: 'prev,next today',
+            center: 'title',
+            right: 'dayGridMonth,timeGridWeek,timeGridDay'
+        },
+        height: 'auto',
+        eventDisplay: 'block',
+        eventClick: function(info) {
+            showShiftModal(info.event);
+        },
+        eventDidMount: function(info) {
+            // Customize event appearance based on status
+            const event = info.event;
+            const element = info.el;
+            
+            if (event.extendedProps.is_enrolled) {
+                element.style.backgroundColor = '#10B981'; // Green for enrolled
+                element.style.borderColor = '#059669';
+            } else if (event.extendedProps.is_full) {
+                element.style.backgroundColor = '#EF4444'; // Red for full
+                element.style.borderColor = '#DC2626';
+            } else {
+                element.style.backgroundColor = '#3B82F6'; // Blue for available
+                element.style.borderColor = '#2563EB';
+            }
+        },
+        events: function(fetchInfo, successCallback, failureCallback) {
+            loadCalendarEvents(fetchInfo, successCallback, failureCallback);
+        }
+    });
+
+    calendar.render();
+
+    // View toggle buttons
+    document.getElementById('month-view').addEventListener('click', function() {
+        calendar.changeView('dayGridMonth');
+        updateActiveViewButton('month-view');
+    });
+
+    document.getElementById('week-view').addEventListener('click', function() {
+        calendar.changeView('timeGridWeek');
+        updateActiveViewButton('week-view');
+    });
+
+    document.getElementById('day-view').addEventListener('click', function() {
+        calendar.changeView('timeGridDay');
+        updateActiveViewButton('day-view');
+    });
+
+    // Team filter
+    document.getElementById('team-filter').addEventListener('change', function() {
+        calendar.refetchEvents();
+    });
+
+    // Modal controls
+    document.getElementById('close-modal').addEventListener('click', function() {
+        document.getElementById('shift-modal').classList.add('hidden');
+    });
+
+    document.getElementById('shift-modal').addEventListener('click', function(e) {
+        if (e.target.id === 'shift-modal') {
+            document.getElementById('shift-modal').classList.add('hidden');
+        }
+    });
+
+    function updateActiveViewButton(activeId) {
+        document.querySelectorAll('#month-view, #week-view, #day-view').forEach(btn => {
+            btn.classList.remove('bg-white', 'rounded', 'shadow-sm', 'text-gray-700');
+            btn.classList.add('text-gray-500', 'hover:text-gray-700');
+        });
+        
+        const activeBtn = document.getElementById(activeId);
+        activeBtn.classList.add('bg-white', 'rounded', 'shadow-sm', 'text-gray-700');
+        activeBtn.classList.remove('text-gray-500', 'hover:text-gray-700');
+    }
+
+    async function loadCalendarEvents(fetchInfo, successCallback, failureCallback) {
+        try {
+            const teamFilter = document.getElementById('team-filter').value;
+            const url = new URL('{% url "calendar_shifts" %}', window.location.origin);
+            
+            url.searchParams.append('start', fetchInfo.startStr);
+            url.searchParams.append('end', fetchInfo.endStr);
+            if (teamFilter) url.searchParams.append('team_id', teamFilter);
+            
+            const response = await fetch(url);
+            const data = await response.json();
+            
+            const events = data.shifts.map(shift => ({
+                id: shift.id,
+                title: `${shift.job_name} (${shift.team_name})`,
+                start: shift.start_datetime,
+                end: shift.end_datetime,
+                extendedProps: {
+                    job_name: shift.job_name,
+                    team_name: shift.team_name,
+                    location: shift.location,
+                    enrollment_count: shift.enrollment_count,
+                    max_volunteers: shift.max_volunteers,
+                    is_full: shift.is_full,
+                    is_enrolled: shift.is_enrolled,
+                    enrollment_id: shift.enrollment_id,
+                    requires_approval: shift.requires_approval
+                }
+            }));
+            
+            successCallback(events);
+        } catch (error) {
+            console.error('Error loading calendar events:', error);
+            failureCallback(error);
+        }
+    }
+
+    function showShiftModal(event) {
+        const modal = document.getElementById('shift-modal');
+        const title = document.getElementById('modal-title');
+        const content = document.getElementById('modal-content');
+        
+        const props = event.extendedProps;
+        const startTime = new Date(event.start).toLocaleString();
+        const endTime = new Date(event.end).toLocaleTimeString();
+        
+        title.textContent = props.job_name;
+        
+        content.innerHTML = `
+            <div class="space-y-4">
+                <div>
+                    <h4 class="text-sm font-medium text-gray-900">Team</h4>
+                    <p class="text-sm text-gray-600">${props.team_name}</p>
+                </div>
+                
+                <div>
+                    <h4 class="text-sm font-medium text-gray-900">Time</h4>
+                    <p class="text-sm text-gray-600">${startTime} - ${endTime}</p>
+                </div>
+                
+                ${props.location ? `
+                    <div>
+                        <h4 class="text-sm font-medium text-gray-900">Location</h4>
+                        <p class="text-sm text-gray-600">${props.location}</p>
+                    </div>
+                ` : ''}
+                
+                <div>
+                    <h4 class="text-sm font-medium text-gray-900">Capacity</h4>
+                    <p class="text-sm text-gray-600">
+                        ${props.enrollment_count}/${props.max_volunteers || '∞'} volunteers
+                        ${props.is_full ? '<span class="text-red-600 font-medium"> (Full)</span>' : ''}
+                    </p>
+                </div>
+                
+                <div class="pt-4 border-t border-gray-200">
+                    ${props.is_enrolled ? `
+                        <div class="flex items-center justify-between">
+                            <span class="text-green-600 font-medium">✓ You are signed up for this shift</span>
+                            <button onclick="cancelShift(${props.enrollment_id})" 
+                                    class="px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-md hover:bg-red-700">
+                                Cancel Signup
+                            </button>
+                        </div>
+                    ` : props.is_full ? `
+                        <p class="text-red-600 font-medium">This shift is full</p>
+                    ` : `
+                        <button onclick="signupForShift(${event.id})" 
+                                class="w-full px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-md hover:bg-indigo-700">
+                            Sign Up for This Shift
+                            ${props.requires_approval ? '<br><small class="text-indigo-200">(Requires approval)</small>' : ''}
+                        </button>
+                    `}
+                </div>
+            </div>
+        `;
+        
+        modal.classList.remove('hidden');
+    }
+
+    // Global functions for shift actions
+    window.signupForShift = async function(shiftId) {
+        try {
+            const response = await fetch(`/shifts/${shiftId}/signup/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                }
+            });
+            
+            if (response.ok) {
+                calendar.refetchEvents();
+                document.getElementById('shift-modal').classList.add('hidden');
+                showMessage('Successfully signed up for shift!', 'success');
+            } else {
+                const error = await response.text();
+                showMessage(error, 'error');
+            }
+        } catch (error) {
+            console.error('Error signing up for shift:', error);
+            showMessage('Error signing up for shift', 'error');
+        }
+    };
+
+    window.cancelShift = async function(enrollmentId) {
+        try {
+            const response = await fetch(`/enrollment/${enrollmentId}/cancel/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                }
+            });
+            
+            if (response.ok) {
+                calendar.refetchEvents();
+                document.getElementById('shift-modal').classList.add('hidden');
+                showMessage('Successfully cancelled shift!', 'success');
+            } else {
+                const error = await response.text();
+                showMessage(error, 'error');
+            }
+        } catch (error) {
+            console.error('Error cancelling shift:', error);
+            showMessage('Error cancelling shift', 'error');
+        }
+    };
+
+    function showMessage(message, type) {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `fixed top-4 right-4 p-4 rounded-md shadow-lg z-50 transition-all ${
+            type === 'success' ? 'bg-green-100 text-green-800 border border-green-200' : 'bg-red-100 text-red-800 border border-red-200'
+        }`;
+        alertDiv.textContent = message;
+        document.body.appendChild(alertDiv);
+        
+        setTimeout(() => {
+            alertDiv.style.opacity = '0';
+            setTimeout(() => alertDiv.remove(), 300);
+        }, 3000);
+    }
+});
+</script>
+
+{% csrf_token %}
+{% endblock %}

@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Volunteer Management{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-purple-600 to-indigo-600 rounded-lg shadow-lg p-6 text-white mb-8">
+        <h1 class="text-3xl font-bold mb-2">
+            Welcome back, {{ user.first_name|default:user.username }}!
+            {% if user.playa_name %}
+                <span class="text-purple-200">({{ user.playa_name }})</span>
+            {% endif %}
+        </h1>
+        {% if current_event %}
+            <p class="text-purple-200">{{ current_event.name }} • {{ current_event.start_date }} - {{ current_event.end_date }}</p>
+        {% endif %}
+    </div>
+    
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="flex items-center">
+                <div class="p-3 bg-purple-100 rounded-full">
+                    <svg class="h-8 w-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm text-gray-500">Total Hours</p>
+                    <p class="text-2xl font-semibold">{{ total_hours|floatformat:1 }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="flex items-center">
+                <div class="p-3 bg-indigo-100 rounded-full">
+                    <svg class="h-8 w-8 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                    </svg>
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm text-gray-500">Shifts Signed Up</p>
+                    <p class="text-2xl font-semibold">{{ my_enrollments|length }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="flex items-center">
+                <div class="p-3 bg-blue-100 rounded-full">
+                    <svg class="h-8 w-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                    </svg>
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm text-gray-500">My Teams</p>
+                    <p class="text-2xl font-semibold">{{ my_teams|length }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="flex items-center">
+                <div class="p-3 bg-green-100 rounded-full">
+                    <svg class="h-8 w-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm text-gray-500">Status</p>
+                    <p class="text-lg font-semibold">{{ participation.get_status_display|default:"Active" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- My Upcoming Shifts -->
+        <div class="bg-white rounded-lg shadow">
+            <div class="p-6 border-b border-gray-200">
+                <h2 class="text-xl font-semibold text-gray-900">My Upcoming Shifts</h2>
+            </div>
+            <div class="p-6">
+                {% if my_enrollments %}
+                    <div class="space-y-4">
+                        {% for enrollment in my_enrollments|slice:":5" %}
+                            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                                <div class="flex-1">
+                                    <h3 class="font-semibold text-gray-900">{{ enrollment.shift.job.name }}</h3>
+                                    <p class="text-sm text-gray-600">{{ enrollment.shift.job.team.name }}</p>
+                                    <div class="flex items-center mt-1 text-sm text-gray-500">
+                                        <svg class="h-4 w-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                        </svg>
+                                        {{ enrollment.shift.start_time|date:"M d, Y" }}
+                                        <svg class="h-4 w-4 ml-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                        </svg>
+                                        {{ enrollment.shift.start_time|date:"g:i A" }} - {{ enrollment.shift.end_time|date:"g:i A" }}
+                                    </div>
+                                </div>
+                                <div class="ml-4">
+                                    <button hx-post="{% url 'cancel_shift' enrollment.id %}"
+                                            hx-target="#shift-{{ enrollment.shift.id }}"
+                                            hx-swap="outerHTML"
+                                            class="text-red-600 hover:text-red-800 text-sm font-medium">
+                                        Cancel
+                                    </button>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-gray-500 text-center py-8">You haven't signed up for any shifts yet.</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Available Shifts -->
+        <div class="bg-white rounded-lg shadow">
+            <div class="p-6 border-b border-gray-200">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-xl font-semibold text-gray-900">Available Shifts</h2>
+                    <button hx-get="{% url 'available_shifts' %}"
+                            hx-target="#available-shifts-list"
+                            hx-swap="innerHTML"
+                            class="text-indigo-600 hover:text-indigo-800 text-sm font-medium">
+                        <svg class="h-5 w-5 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                        Refresh
+                    </button>
+                </div>
+            </div>
+            <div class="p-6">
+                <div id="available-shifts-list">
+                    {% include 'partials/shift_list.html' with shifts=available_shifts %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- My Teams Section -->
+    <div class="mt-8 bg-white rounded-lg shadow">
+        <div class="p-6 border-b border-gray-200">
+            <h2 class="text-xl font-semibold text-gray-900">My Teams</h2>
+        </div>
+        <div class="p-6">
+            {% if my_teams %}
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {% for membership in my_teams %}
+                        <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                            <h3 class="font-semibold text-gray-900">{{ membership.team.name }}</h3>
+                            <p class="text-sm text-gray-600 mt-1">{{ membership.team.description|truncatewords:15 }}</p>
+                            <div class="mt-2">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                                    {{ membership.get_role_display }}
+                                </span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="mt-4 text-center">
+                    <a href="{% url 'team_list' %}" class="text-indigo-600 hover:text-indigo-800 font-medium">
+                        Browse all teams →
+                    </a>
+                </div>
+            {% else %}
+                <p class="text-gray-500 text-center py-8">You haven't joined any teams yet.</p>
+                <div class="text-center">
+                    <a href="{% url 'team_list' %}" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700">
+                        Join a Team
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

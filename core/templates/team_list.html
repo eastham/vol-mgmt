@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Teams - Volunteer Management{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">Volunteer Teams</h1>
+        <p class="mt-2 text-lg text-gray-600">Join teams that match your skills and interests</p>
+    </div>
+    
+    <!-- Teams Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for team in teams %}
+            <div class="bg-white rounded-lg shadow-lg hover:shadow-xl transition-shadow duration-200">
+                <div class="p-6">
+                    <div class="flex justify-between items-start mb-4">
+                        <h2 class="text-xl font-semibold text-gray-900">{{ team.name }}</h2>
+                        {% if team.id in user_teams %}
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                Member
+                            </span>
+                        {% endif %}
+                    </div>
+                    
+                    <p class="text-gray-600 mb-4">{{ team.description|default:"No description available"|truncatewords:30 }}</p>
+                    
+                    <div class="flex items-center text-sm text-gray-500 mb-4">
+                        <svg class="h-4 w-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                        </svg>
+                        {{ team.member_count }} member{{ team.member_count|pluralize }}
+                    </div>
+                    
+                    {% if team.requires_application %}
+                        <div class="mb-4">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                Application Required
+                            </span>
+                        </div>
+                    {% endif %}
+                    
+                    <div class="mt-4">
+                        {% if team.id not in user_teams %}
+                            <form method="POST" action="{% url 'join_team' team.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="w-full px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-md hover:bg-indigo-700 transition-colors">
+                                    {% if team.requires_application %}
+                                        Apply to Join
+                                    {% else %}
+                                        Join Team
+                                    {% endif %}
+                                </button>
+                            </form>
+                        {% else %}
+                            <button disabled class="w-full px-4 py-2 bg-gray-100 text-gray-500 text-sm font-medium rounded-md cursor-not-allowed">
+                                Already a Member
+                            </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-span-full text-center py-12">
+                <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                </svg>
+                <h3 class="mt-2 text-sm font-medium text-gray-900">No teams available</h3>
+                <p class="mt-1 text-sm text-gray-500">Check back later for available teams.</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
