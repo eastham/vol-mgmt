@@ -1,0 +1,235 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Shifts - {{ team.name }} - Volunteer Management{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <nav class="breadcrumb">
+            <a href="{% url 'admin_dashboard' %}" class="breadcrumb-link">Admin Dashboard</a>
+            <span class="breadcrumb-separator">/</span>
+            <a href="{% url 'team_admin' team.id %}" class="breadcrumb-link">{{ team.name }}</a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-current">Manage Shifts</span>
+        </nav>
+        
+        <div class="flex-between">
+            <div>
+                <h1 class="page-title">Manage Shifts</h1>
+                <p class="page-subtitle">{{ team.name }}</p>
+                {% if current_event %}
+                    <p class="page-meta">{{ current_event.name }}</p>
+                {% endif %}
+            </div>
+            
+            {% if jobs %}
+            <button onclick="openShiftModal()" class="btn btn-info">
+                <svg class="icon-sm mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                </svg>
+                Add New Shift
+            </button>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if not current_event %}
+        <div class="alert alert-warning">
+            <strong>Notice:</strong> No active event found. Shifts can only be created for active events.
+        </div>
+    {% endif %}
+
+    {% if not jobs %}
+        <div class="alert alert-info">
+            <strong>Getting Started:</strong> You need to create jobs before you can schedule shifts.
+            <a href="{% url 'manage_jobs' team.id %}" class="font-medium underline ml-2">Create jobs first →</a>
+        </div>
+    {% endif %}
+
+    <!-- Calendar View -->
+    {% if jobs and current_event %}
+    <div class="card mb-8">
+        <div class="card-header">
+            <h2 class="table-title">Shift Calendar</h2>
+        </div>
+        <div class="card-body">
+            <div id="calendar"></div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Shift Modal -->
+<div id="shiftModal" class="modal-overlay hidden" onclick="closeShiftModal()">
+    <div class="modal-container" onclick="event.stopPropagation()">
+        <form method="POST" id="shiftForm">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <h3 class="modal-title">Add New Shift</h3>
+                
+                <label for="job_id" class="form-label">Job</label>
+                <select name="job_id" id="job_id" required class="form-select">
+                    <option value="">Select a job...</option>
+                    {% for job in jobs %}
+                    <option value="{{ job.id }}">{{ job.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-grid-2">
+                <div>
+                    <label for="start_time" class="form-label">Start Time</label>
+                    <input type="datetime-local" name="start_time" id="start_time" required class="form-input">
+                </div>
+                
+                <div>
+                    <label for="end_time" class="form-label">End Time</label>
+                    <input type="datetime-local" name="end_time" id="end_time" required class="form-input">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="location" class="form-label">Location</label>
+                <input type="text" name="location" id="location" class="form-input" placeholder="e.g., Main Terminal, Gate A">
+            </div>
+            
+            <div class="form-group">
+                <label for="notes" class="form-label">Notes</label>
+                <textarea name="notes" id="notes" rows="2" class="form-textarea" placeholder="Special instructions or requirements..."></textarea>
+            </div>
+            
+            <div class="modal-actions">
+                <button type="button" onclick="closeShiftModal()" class="btn btn-secondary">
+                    Cancel
+                </button>
+                <button type="submit" class="btn btn-info">
+                    Create Shift
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openShiftModal() {
+    console.log('Opening shift modal...');
+    const modal = document.getElementById('shiftModal');
+    console.log('Modal element:', modal);
+    
+    if (!modal) {
+        alert('Modal element not found!');
+        return;
+    }
+    
+    modal.classList.remove('hidden');
+    console.log('Modal classes after remove hidden:', modal.classList.toString());
+    
+    // Set default times to event start date at 10 AM
+    {% if current_event %}
+    const eventStart = new Date('{{ current_event.start_date|date:"Y-m-d" }}T10:00:00');
+    const defaultEnd = new Date(eventStart.getTime() + 4 * 60 * 60 * 1000); // 4 hours later
+    {% else %}
+    // Fallback to next hour if no event
+    const now = new Date();
+    const eventStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours() + 1, 0);
+    const defaultEnd = new Date(eventStart.getTime() + 2 * 60 * 60 * 1000);
+    {% endif %}
+    
+    const startInput = document.getElementById('start_time');
+    const endInput = document.getElementById('end_time');
+    
+    if (startInput && endInput) {
+        startInput.value = eventStart.toISOString().slice(0, 16);
+        endInput.value = defaultEnd.toISOString().slice(0, 16);
+        console.log('Set default times for event period');
+    } else {
+        console.log('Time inputs not found');
+    }
+}
+
+function closeShiftModal() {
+    document.getElementById('shiftModal').classList.add('hidden');
+}
+
+// Auto-adjust end time when start time changes
+document.getElementById('start_time').addEventListener('change', function() {
+    const startTime = new Date(this.value);
+    if (!isNaN(startTime.getTime())) {
+        const endTime = new Date(startTime.getTime() + 2 * 60 * 60 * 1000); // Add 2 hours
+        document.getElementById('end_time').value = endTime.toISOString().slice(0, 16);
+    }
+});
+
+// Close modal with Escape key
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+        closeShiftModal();
+    }
+});
+
+{% if jobs and current_event %}
+// Initialize FullCalendar
+document.addEventListener('DOMContentLoaded', function() {
+    const calendarEl = document.getElementById('calendar');
+    const calendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: 'timeGridWeek',
+        headerToolbar: {
+            left: 'prev,next today',
+            center: 'title',
+            right: 'dayGridMonth,timeGridWeek,timeGridDay'
+        },
+        height: 'auto',
+        events: function(fetchInfo, successCallback, failureCallback) {
+            console.log('FullCalendar requesting events:', fetchInfo.startStr, 'to', fetchInfo.endStr);
+            const url = '/shifts/calendar/?team_id={{ team.id }}&start=' + fetchInfo.startStr + '&end=' + fetchInfo.endStr;
+            console.log('API URL:', url);
+            
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    console.log('API Response:', data);
+                    const events = data.shifts.map(shift => ({
+                        id: shift.id,
+                        title: shift.job_name,
+                        start: shift.start_datetime,
+                        end: shift.end_datetime,
+                        extendedProps: {
+                            team_name: shift.team_name,
+                            location: shift.location,
+                            enrollment_count: shift.enrollment_count,
+                            max_volunteers: shift.max_volunteers
+                        }
+                    }));
+                    console.log('Mapped events:', events);
+                    successCallback(events);
+                })
+                .catch(error => {
+                    console.error('Calendar API error:', error);
+                    failureCallback(error);
+                });
+        },
+        eventDisplay: 'block',
+        eventClick: function(info) {
+            alert('Shift: ' + info.event.title + 
+                  '\nTime: ' + info.event.start.toLocaleString() + ' - ' + info.event.end.toLocaleString() +
+                  '\nEnrolled: ' + (info.event.extendedProps.enrollment_count || 0) + ' volunteers');
+        },
+        eventContent: function(arg) {
+            const enrollment_count = arg.event.extendedProps.enrollment_count || 0;
+            const max_volunteers = arg.event.extendedProps.max_volunteers;
+            const status = max_volunteers && enrollment_count >= max_volunteers ? ' (Full)' : '';
+            
+            return {
+                html: '<div class="p-1 text-xs">' + 
+                      '<div class="font-semibold">' + arg.event.title + '</div>' + 
+                      '<div>' + enrollment_count + ' enrolled' + status + '</div>' +
+                      '</div>'
+            };
+        }
+    });
+    calendar.render();
+});
+{% endif %}
+</script>
+{% endblock %}

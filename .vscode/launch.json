@@ -1,0 +1,158 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Django: Debug Server",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/manage.py",
+            "args": [
+                "runserver",
+                "127.0.0.1:8000"
+            ],
+            "django": true,
+            "python": "${workspaceFolder}/venv/bin/python",
+            "autoReload": {
+                "enable": true
+            },
+            "env": {
+                "DJANGO_SETTINGS_MODULE": "volunteer_management.settings"
+            },
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "stopOnEntry": false
+        },
+        {
+            "name": "Django: Debug Server (Custom Port)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/manage.py",
+            "args": [
+                "runserver",
+                "127.0.0.1:8080"
+            ],
+            "django": true,
+            "python": "${workspaceFolder}/venv/bin/python",
+            "autoReload": {
+                "enable": true
+            },
+            "env": {
+                "DJANGO_SETTINGS_MODULE": "volunteer_management.settings"
+            },
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "stopOnEntry": false
+        },
+        {
+            "name": "Django: Run Tests",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/manage.py",
+            "args": [
+                "test"
+            ],
+            "django": true,
+            "python": "${workspaceFolder}/venv/bin/python",
+            "env": {
+                "DJANGO_SETTINGS_MODULE": "volunteer_management.settings"
+            },
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "stopOnEntry": false
+        },
+        {
+            "name": "Django: Run Specific Test",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/manage.py",
+            "args": [
+                "test",
+                "${input:testPath}"
+            ],
+            "django": true,
+            "python": "${workspaceFolder}/venv/bin/python",
+            "env": {
+                "DJANGO_SETTINGS_MODULE": "volunteer_management.settings"
+            },
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "stopOnEntry": false
+        },
+        {
+            "name": "Django: Create Migrations",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/manage.py",
+            "args": [
+                "makemigrations"
+            ],
+            "django": true,
+            "python": "${workspaceFolder}/venv/bin/python",
+            "env": {
+                "DJANGO_SETTINGS_MODULE": "volunteer_management.settings"
+            },
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "stopOnEntry": false
+        },
+        {
+            "name": "Django: Apply Migrations",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/manage.py",
+            "args": [
+                "migrate"
+            ],
+            "django": true,
+            "python": "${workspaceFolder}/venv/bin/python",
+            "env": {
+                "DJANGO_SETTINGS_MODULE": "volunteer_management.settings"
+            },
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "stopOnEntry": false
+        },
+        {
+            "name": "Django: Create Superuser",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/manage.py",
+            "args": [
+                "createsuperuser"
+            ],
+            "django": true,
+            "python": "${workspaceFolder}/venv/bin/python",
+            "env": {
+                "DJANGO_SETTINGS_MODULE": "volunteer_management.settings"
+            },
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "stopOnEntry": false
+        },
+        {
+            "name": "Django: Shell",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/manage.py",
+            "args": [
+                "shell"
+            ],
+            "django": true,
+            "python": "${workspaceFolder}/venv/bin/python",
+            "env": {
+                "DJANGO_SETTINGS_MODULE": "volunteer_management.settings"
+            },
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "stopOnEntry": false
+        }
+    ],
+    "inputs": [
+        {
+            "id": "testPath",
+            "description": "Test path (e.g., core.tests.TestModels)",
+            "default": "core.tests",
+            "type": "promptString"
+        }
+    ]
+}

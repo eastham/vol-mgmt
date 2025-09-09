@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Jobs - {{ team.name }} - Volunteer Management{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <nav class="breadcrumb">
+            <a href="{% url 'admin_dashboard' %}" class="breadcrumb-link">Admin Dashboard</a>
+            <span class="breadcrumb-separator">/</span>
+            <a href="{% url 'team_admin' team.id %}" class="breadcrumb-link">{{ team.name }}</a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-current">Manage Jobs</span>
+        </nav>
+        
+        <div class="flex-between">
+            <div>
+                <h1 class="page-title">Manage Jobs</h1>
+                <p class="page-subtitle">{{ team.name }}</p>
+            </div>
+            
+            <button onclick="openJobModal()" class="btn btn-primary">
+                <svg class="icon-sm mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                </svg>
+                Add New Job
+            </button>
+        </div>
+    </div>
+
+    <!-- Jobs List -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="table-title">Team Jobs</h2>
+        </div>
+        
+        {% if jobs %}
+            <div class="list-divided">
+                {% for job in jobs %}
+                <div class="list-item-hover">
+                    <div class="flex-between">
+                        <div class="flex-1">
+                            <h3 class="text-lg font-medium text-gray-900">{{ job.name }}</h3>
+                            <p class="page-subtitle mt-1">{{ job.description }}</p>
+                            
+                            <div class="flex flex-wrap gap-4 mt-3 text-sm">
+                                <span class="flex-center">
+                                    <svg class="icon-sm mr-1 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                                    </svg>
+                                    {{ job.min_volunteers }}-{% if job.max_volunteers %}{{ job.max_volunteers }}{% else %}∞{% endif %} volunteers
+                                </span>
+                                
+                                {% if job.requires_approval %}
+                                <span class="badge badge-warning">
+                                    Requires Approval
+                                </span>
+                                {% else %}
+                                <span class="badge badge-success">
+                                    Open Signup
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="space-x-2 ml-4">
+                            <button onclick="editJob({{ job.id }}, '{{ job.name|escapejs }}', '{{ job.description|escapejs }}', {{ job.requires_approval|yesno:'true,false' }}, {{ job.min_volunteers }}, {{ job.max_volunteers|default:'null' }})" 
+                                    class="btn-sm btn-secondary">
+                                <svg class="icon-sm mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                </svg>
+                                Edit
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="card-body empty-state">
+                <svg class="empty-state-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2-2v2m8 0H8m8 0v2a2 2 0 01-2 2H10a2 2 0 01-2-2V6"></path>
+                </svg>
+                <h3 class="empty-state-title">No jobs yet</h3>
+                <p class="empty-state-text">Get started by creating your first job role.</p>
+                <div class="empty-state-action">
+                    <button onclick="openJobModal()" class="btn btn-primary">
+                        <svg class="icon-sm mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                        </svg>
+                        Add Job
+                    </button>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Job Modal -->
+<div id="jobModal" class="modal-overlay hidden" onclick="closeJobModal()">
+    <div class="modal-container" onclick="event.stopPropagation()">
+        <form method="POST" id="jobForm">
+            {% csrf_token %}
+            <input type="hidden" name="job_id" id="job_id">
+            
+            <div class="form-group">
+                <h3 class="modal-title" id="modalTitle">Add New Job</h3>
+                
+                <label for="name" class="form-label">Job Name</label>
+                <input type="text" name="name" id="name" required class="form-input">
+            </div>
+            
+            <div class="form-group">
+                <label for="description" class="form-label">Description</label>
+                <textarea name="description" id="description" rows="3" class="form-textarea"></textarea>
+            </div>
+            
+            <div class="form-grid-2">
+                <div>
+                    <label for="min_volunteers" class="form-label">Min Volunteers</label>
+                    <input type="number" name="min_volunteers" id="min_volunteers" min="1" value="1" required class="form-input">
+                </div>
+                
+                <div>
+                    <label for="max_volunteers" class="form-label">Max Volunteers</label>
+                    <input type="number" name="max_volunteers" id="max_volunteers" min="1" placeholder="Unlimited" class="form-input">
+                    <p class="form-help">Leave empty for unlimited</p>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="flex-center">
+                    <input type="checkbox" name="requires_approval" id="requires_approval" class="form-checkbox">
+                    <span class="ml-2 text-sm text-gray-700">Requires approval before volunteers can sign up</span>
+                </label>
+            </div>
+            
+            <div class="modal-actions">
+                <button type="button" onclick="closeJobModal()" class="btn btn-secondary">
+                    Cancel
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    <span id="submitText">Create Job</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openJobModal() {
+    document.getElementById('jobModal').classList.remove('hidden');
+    document.getElementById('modalTitle').textContent = 'Add New Job';
+    document.getElementById('submitText').textContent = 'Create Job';
+    document.getElementById('jobForm').reset();
+    document.getElementById('job_id').value = '';
+}
+
+function closeJobModal() {
+    document.getElementById('jobModal').classList.add('hidden');
+}
+
+function editJob(id, name, description, requiresApproval, minVolunteers, maxVolunteers) {
+    document.getElementById('jobModal').classList.remove('hidden');
+    document.getElementById('modalTitle').textContent = 'Edit Job';
+    document.getElementById('submitText').textContent = 'Update Job';
+    
+    document.getElementById('job_id').value = id;
+    document.getElementById('name').value = name;
+    document.getElementById('description').value = description;
+    document.getElementById('requires_approval').checked = requiresApproval;
+    document.getElementById('min_volunteers').value = minVolunteers;
+    document.getElementById('max_volunteers').value = maxVolunteers || '';
+}
+
+// Close modal with Escape key
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+        closeJobModal();
+    }
+});
+</script>
+{% endblock %}

@@ -215,6 +215,15 @@ class CustomFieldDefinition(models.Model):
         ('date', 'Date'),
     ]
     
+    CATEGORY_CHOICES = [
+        ('personal', 'Personal Information'),
+        ('logistics', 'Logistics & Planning'),
+        ('preferences', 'Preferences & Requirements'),
+        ('performance', 'Performance & Skills'),
+        ('contact', 'Contact Information'),
+        ('other', 'Other'),
+    ]
+    
     customer = models.ForeignKey(Customer, on_delete=models.CASCADE)
     event = models.ForeignKey(Event, on_delete=models.CASCADE, null=True, blank=True)
     target_model = models.ForeignKey(ContentType, on_delete=models.CASCADE)
@@ -223,6 +232,13 @@ class CustomFieldDefinition(models.Model):
     field_type = models.CharField(max_length=20, choices=FIELD_TYPE_CHOICES)
     choices = models.JSONField(default=list, blank=True)  # For choice fields
     is_required = models.BooleanField(default=False)
+    
+    # LLM-friendly fields
+    description = models.TextField(blank=True, help_text="Natural language description of what this field represents and why it's collected")
+    usage_context = models.TextField(blank=True, help_text="When and how this data is used (e.g., 'Used for meal planning and dietary accommodations')")
+    category = models.CharField(max_length=20, choices=CATEGORY_CHOICES, default='other', help_text="Semantic category for grouping related fields")
+    example_values = models.TextField(blank=True, help_text="Example values to help users understand expected format")
+    
     created_at = models.DateTimeField(auto_now_add=True)
     
     class Meta:
@@ -230,3 +246,64 @@ class CustomFieldDefinition(models.Model):
     
     def __str__(self):
         return f"{self.field_label} ({self.field_name})"
+    
+    def to_llm_schema(self):
+        """Export field definition in LLM-friendly format"""
+        schema = {
+            'field_name': self.field_name,
+            'label': self.field_label,
+            'type': self.field_type,
+            'required': self.is_required,
+            'category': self.get_category_display(),
+            'applies_to': self.target_model.model,
+        }
+        
+        if self.description:
+            schema['description'] = self.description
+        
+        if self.usage_context:
+            schema['usage_context'] = self.usage_context
+            
+        if self.example_values:
+            schema['examples'] = self.example_values
+            
+        if self.choices:
+            schema['choices'] = self.choices
+            
+        if self.event:
+            schema['event_specific'] = True
+            schema['event'] = self.event.name
+        else:
+            schema['event_specific'] = False
+            
+        return schema
+    
+    @classmethod
+    def export_schema_for_llm(cls, customer_id=None, event_id=None):
+        """Export all custom fields in LLM-friendly format"""
+        queryset = cls.objects.all()
+        
+        if customer_id:
+            queryset = queryset.filter(customer_id=customer_id)
+        if event_id:
+            queryset = queryset.filter(event_id=event_id)
+            
+        queryset = queryset.select_related('target_model', 'event')
+        
+        schema = {
+            'custom_fields': [field.to_llm_schema() for field in queryset],
+            'exported_at': timezone.now().isoformat(),
+            'total_fields': queryset.count()
+        }
+        
+        # Group by category for better LLM understanding
+        by_category = {}
+        for field in queryset:
+            category = field.get_category_display()
+            if category not in by_category:
+                by_category[category] = []
+            by_category[category].append(field.to_llm_schema())
+        
+        schema['fields_by_category'] = by_category
+        
+        return schema

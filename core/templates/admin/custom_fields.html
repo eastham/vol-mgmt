@@ -1,0 +1,254 @@
+{% extends 'base.html' %}
+
+{% block title %}Custom Fields - Volunteer Management{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <nav class="breadcrumb">
+            <a href="{% url 'admin_dashboard' %}" class="breadcrumb-link">Admin Dashboard</a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-current">Custom Fields</span>
+        </nav>
+        
+        <div class="flex-between">
+            <div>
+                <h1 class="page-title">Custom Fields</h1>
+                <p class="page-subtitle">Manage additional data fields for users and events</p>
+            </div>
+            
+            <button onclick="openFieldModal()" class="btn btn-primary">
+                <svg class="icon-sm mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                </svg>
+                Add Custom Field
+            </button>
+        </div>
+    </div>
+
+    <!-- Custom Fields List -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="table-title">Existing Custom Fields</h2>
+        </div>
+        
+        {% if custom_fields %}
+            <div class="list-divided">
+                {% for field in custom_fields %}
+                <div class="list-item">
+                    <div class="flex-between">
+                        <div>
+                            <h3 class="card-title">{{ field.field_label }}</h3>
+                            <div class="meta-row">
+                                <span class="meta-item">
+                                    <svg class="icon-sm mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
+                                    </svg>
+                                    {{ field.field_name }}
+                                </span>
+                                
+                                <span class="meta-item">
+                                    <svg class="icon-sm mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 7a2 2 0 012-2h10a2 2 0 012 2v2M7 7h10"></path>
+                                    </svg>
+                                    {{ field.target_model.model|title }}
+                                </span>
+                                
+                                <span class="meta-item">
+                                    <svg class="icon-sm mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                    </svg>
+                                    {{ field.get_field_type_display }}
+                                </span>
+                                
+                                {% if field.event %}
+                                <span class="meta-item">
+                                    <svg class="icon-sm mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                    </svg>
+                                    {{ field.event.name }}
+                                </span>
+                                {% endif %}
+                            </div>
+                            
+                            {% if field.choices %}
+                            <div class="mt-2">
+                                <span class="text-sm text-gray-600">Choices: </span>
+                                {% for choice in field.choices %}
+                                <span class="badge badge-gray">{{ choice }}</span>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="flex items-center space-x-2">
+                            {% if field.is_required %}
+                            <span class="badge badge-warning">Required</span>
+                            {% else %}
+                            <span class="badge badge-gray">Optional</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="card-body empty-state">
+                <svg class="empty-state-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+                <h3 class="empty-state-title">No custom fields yet</h3>
+                <p class="empty-state-text">Create custom fields to capture additional data like t-shirt sizes, dietary restrictions, etc.</p>
+                <div class="empty-state-action">
+                    <button onclick="openFieldModal()" class="btn btn-primary">
+                        <svg class="icon-sm mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                        </svg>
+                        Add Custom Field
+                    </button>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Custom Field Modal -->
+<div id="fieldModal" class="modal-overlay hidden" onclick="closeFieldModal()">
+    <div class="modal-container" onclick="event.stopPropagation()">
+        <form method="POST" id="fieldForm">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <h3 class="modal-title">Add Custom Field</h3>
+                
+                <label for="field_label" class="form-label">Field Label</label>
+                <input type="text" name="field_label" id="field_label" required class="form-input" placeholder="e.g., T-Shirt Size">
+            </div>
+            
+            <div class="form-group">
+                <label for="field_name" class="form-label">Field Name (Internal)</label>
+                <input type="text" name="field_name" id="field_name" required class="form-input" placeholder="e.g., t_shirt_size">
+                <p class="form-help">Use lowercase letters, numbers, and underscores only</p>
+            </div>
+            
+            <div class="form-group">
+                <label for="description" class="form-label">Description</label>
+                <textarea name="description" id="description" rows="2" class="form-textarea" placeholder="Natural language description of what this field represents and why it's collected"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="usage_context" class="form-label">Usage Context</label>
+                <textarea name="usage_context" id="usage_context" rows="2" class="form-textarea" placeholder="When and how this data is used (e.g., 'Used for meal planning and dietary accommodations')"></textarea>
+            </div>
+            
+            <div class="form-grid-3">
+                <div>
+                    <label for="target_model" class="form-label">Apply To</label>
+                    <select name="target_model" id="target_model" required class="form-select">
+                        <option value="">Select target...</option>
+                        {% for content_type in content_types %}
+                        <option value="{{ content_type.id }}">{{ content_type.model|title }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div>
+                    <label for="field_type" class="form-label">Field Type</label>
+                    <select name="field_type" id="field_type" required class="form-select" onchange="toggleChoices()">
+                        <option value="">Select type...</option>
+                        <option value="text">Text</option>
+                        <option value="number">Number</option>
+                        <option value="boolean">True/False</option>
+                        <option value="choice">Single Choice</option>
+                        <option value="date">Date</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label for="category" class="form-label">Category</label>
+                    <select name="category" id="category" class="form-select">
+                        <option value="other">Other</option>
+                        <option value="personal">Personal Information</option>
+                        <option value="logistics">Logistics & Planning</option>
+                        <option value="preferences">Preferences & Requirements</option>
+                        <option value="performance">Performance & Skills</option>
+                        <option value="contact">Contact Information</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group" id="choicesGroup" style="display: none;">
+                <label for="choices" class="form-label">Choices (one per line)</label>
+                <textarea name="choices" id="choices" rows="4" class="form-textarea" placeholder="Small&#10;Medium&#10;Large&#10;Extra Large"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="example_values" class="form-label">Example Values</label>
+                <textarea name="example_values" id="example_values" rows="2" class="form-textarea" placeholder="Example values to help users understand expected format"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <div class="form-grid-2">
+                    <label class="flex-center">
+                        <input type="checkbox" name="is_required" class="form-checkbox">
+                        <span class="ml-2 text-sm">Required field</span>
+                    </label>
+                    
+                    <label class="flex-center">
+                        <input type="checkbox" name="event_specific" class="form-checkbox">
+                        <span class="ml-2 text-sm">Event-specific field</span>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="modal-actions">
+                <button type="button" onclick="closeFieldModal()" class="btn btn-secondary">
+                    Cancel
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    Create Field
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openFieldModal() {
+    document.getElementById('fieldModal').classList.remove('hidden');
+    document.getElementById('fieldForm').reset();
+}
+
+function closeFieldModal() {
+    document.getElementById('fieldModal').classList.add('hidden');
+}
+
+function toggleChoices() {
+    const fieldType = document.getElementById('field_type').value;
+    const choicesGroup = document.getElementById('choicesGroup');
+    
+    if (fieldType === 'choice') {
+        choicesGroup.style.display = 'block';
+    } else {
+        choicesGroup.style.display = 'none';
+    }
+}
+
+// Auto-generate field name from label
+document.getElementById('field_label').addEventListener('input', function() {
+    const label = this.value;
+    const fieldName = label.toLowerCase()
+                          .replace(/[^a-z0-9\s]/g, '')
+                          .replace(/\s+/g, '_')
+                          .substring(0, 50);
+    document.getElementById('field_name').value = fieldName;
+});
+
+// Close modal with Escape key
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+        closeFieldModal();
+    }
+});
+</script>
+{% endblock %}

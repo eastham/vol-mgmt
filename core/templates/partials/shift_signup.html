@@ -55,6 +55,7 @@
                 <button hx-post="{% url 'signup_for_shift' shift.id %}"
                         hx-target="#shift-{{ shift.id }}"
                         hx-swap="outerHTML"
+                        onclick="console.log('Sign up button clicked for shift {{ shift.id }}');"
                         class="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-md hover:bg-indigo-700 transition-colors">
                     Sign Up
                 </button>
