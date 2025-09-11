@@ -1,0 +1,11 @@
+<div class="bg-white rounded-lg shadow mb-6 p-6">
+    <div class="flex items-center space-x-4">
+        <label for="team-filter" class="text-sm font-medium text-gray-700">Filter by Team:</label>
+        <select id="team-filter" class="border border-gray-300 rounded-md px-3 py-2 text-sm">
+            <option value="">All Teams</option>
+            {% for membership in my_teams %}
+                <option value="{{ membership.team.id }}">{{ membership.team.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+</div>

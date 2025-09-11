@@ -1,0 +1,5 @@
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+    {% for stat in stats %}
+        {% include 'components/stat.html' with value=stat.value label=stat.label color=stat.color icon=stat.icon %}
+    {% endfor %}
+</div>

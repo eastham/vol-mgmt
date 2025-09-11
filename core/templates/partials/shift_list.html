@@ -1,100 +1,98 @@
 {% if shifts %}
-    <div class="shift-list-container">
+    <div class="space-y-4">
         {% for shift_data in shifts %}
             {% if shift_data.shift %}
                 {% with shift=shift_data.shift %}
-                    <div id="shift-{{ shift.id }}" class="shift-card">
-                        <div class="shift-card-content">
-                            <div class="shift-info">
-                                <h4 class="shift-title">{{ shift.job.name }}</h4>
-                                <p class="shift-team">{{ shift.job.team.name }}</p>
-                                
-                                <div class="shift-meta">
-                                    {% include 'components/icons.html' with icon='calendar' class='shift-meta-icon' %}
-                                    {{ shift.start_time|date:"M d" }}
+                    <div id="shift-{{ shift.id }}" class="card bg-base-100 border hover:shadow-lg transition-shadow">
+                        <div class="card-body compact">
+                            <div class="flex items-start justify-between">
+                                <div class="flex-1">
+                                    <h4 class="card-title text-base">{{ shift.job.name }}</h4>
+                                    <p class="text-sm opacity-70">{{ shift.job.team.name }}</p>
                                     
-                                    {% include 'components/icons.html' with icon='clock' class='shift-meta-icon shift-meta-separator' %}
-                                    {{ shift.start_time|date:"g:i A" }} - {{ shift.end_time|date:"g:i A" }}
+                                    <div class="flex items-center mt-2 text-sm opacity-60 space-x-4">
+                                        <div class="flex items-center">
+                                            {% include 'components/icons.html' with icon='calendar' class='h-4 w-4 mr-1' %}
+                                            {{ shift.start_time|date:"M d" }}
+                                        </div>
+                                        
+                                        <div class="flex items-center">
+                                            {% include 'components/icons.html' with icon='clock' class='h-4 w-4 mr-1' %}
+                                            {{ shift.start_time|date:"g:i A" }} - {{ shift.end_time|date:"g:i A" }}
+                                        </div>
+                                        
+                                        <div class="badge badge-ghost badge-sm">{{ shift.duration_hours|floatformat:1 }}h</div>
+                                    </div>
                                     
-                                    <span class="shift-duration">{{ shift.duration_hours|floatformat:1 }}h</span>
+                                    {% if shift.location %}
+                                        <div class="flex items-center mt-1 text-sm opacity-60">
+                                            {% include 'components/icons.html' with icon='location' class='h-4 w-4 mr-1' %}
+                                            {{ shift.location }}
+                                        </div>
+                                    {% endif %}
                                 </div>
                                 
-                                {% if shift.location %}
-                                    <div class="shift-location">
-                                        {% include 'components/icons.html' with icon='location' class='shift-meta-icon' %}
-                                        {{ shift.location }}
-                                    </div>
-                                {% endif %}
-                                
-                                {% if shift.is_full %}
-                                    <span class="shift-status-badge shift-status-full">
-                                        Full
-                                    </span>
-                                {% else %}
-                                    <span class="shift-status-badge shift-status-available">
-                                        {{ shift.enrollment_count }}/{{ shift.job.max_volunteers|default:"∞" }} filled
-                                    </span>
-                                {% endif %}
-                            </div>
-                            
-                            <div class="shift-actions">
-                                {% if not shift.is_full %}
-                                    <button hx-post="{% url 'signup_for_shift' shift.id %}"
-                                            hx-target="#shift-{{ shift.id }}"
-                                            hx-swap="outerHTML"
-                                            class="shift-signup-btn">
-                                        Sign Up
-                                    </button>
-                                {% endif %}
+                                <div class="flex flex-col items-end space-y-2">
+                                    {% if shift.is_full %}
+                                        <div class="badge badge-error">Full</div>
+                                    {% else %}
+                                        <div class="badge badge-success">{{ shift.enrollment_count }}/{{ shift.job.max_volunteers|default:"∞" }} filled</div>
+                                        <button hx-post="{% url 'signup_for_shift' shift.id %}"
+                                                hx-target="#shift-{{ shift.id }}"
+                                                hx-swap="outerHTML"
+                                                class="btn btn-primary btn-sm">
+                                            Sign Up
+                                        </button>
+                                    {% endif %}
+                                </div>
                             </div>
                         </div>
                     </div>
                 {% endwith %}
             {% else %}
                 {% with shift=shift_data %}
-                    <div id="shift-{{ shift.id }}" class="shift-card">
-                        <div class="shift-card-content">
-                            <div class="shift-info">
-                                <h4 class="shift-title">{{ shift.job.name }}</h4>
-                                <p class="shift-team">{{ shift.job.team.name }}</p>
-                                
-                                <div class="shift-meta">
-                                    {% include 'components/icons.html' with icon='calendar' class='shift-meta-icon' %}
-                                    {{ shift.start_time|date:"M d" }}
+                    <div id="shift-{{ shift.id }}" class="card bg-base-100 border hover:shadow-lg transition-shadow">
+                        <div class="card-body compact">
+                            <div class="flex items-start justify-between">
+                                <div class="flex-1">
+                                    <h4 class="card-title text-base">{{ shift.job.name }}</h4>
+                                    <p class="text-sm opacity-70">{{ shift.job.team.name }}</p>
                                     
-                                    {% include 'components/icons.html' with icon='clock' class='shift-meta-icon shift-meta-separator' %}
-                                    {{ shift.start_time|date:"g:i A" }} - {{ shift.end_time|date:"g:i A" }}
+                                    <div class="flex items-center mt-2 text-sm opacity-60 space-x-4">
+                                        <div class="flex items-center">
+                                            {% include 'components/icons.html' with icon='calendar' class='h-4 w-4 mr-1' %}
+                                            {{ shift.start_time|date:"M d" }}
+                                        </div>
+                                        
+                                        <div class="flex items-center">
+                                            {% include 'components/icons.html' with icon='clock' class='h-4 w-4 mr-1' %}
+                                            {{ shift.start_time|date:"g:i A" }} - {{ shift.end_time|date:"g:i A" }}
+                                        </div>
+                                        
+                                        <div class="badge badge-ghost badge-sm">{{ shift.duration_hours|floatformat:1 }}h</div>
+                                    </div>
                                     
-                                    <span class="shift-duration">{{ shift.duration_hours|floatformat:1 }}h</span>
+                                    {% if shift.location %}
+                                        <div class="flex items-center mt-1 text-sm opacity-60">
+                                            {% include 'components/icons.html' with icon='location' class='h-4 w-4 mr-1' %}
+                                            {{ shift.location }}
+                                        </div>
+                                    {% endif %}
                                 </div>
                                 
-                                {% if shift.location %}
-                                    <div class="shift-location">
-                                        {% include 'components/icons.html' with icon='location' class='shift-meta-icon' %}
-                                        {{ shift.location }}
-                                    </div>
-                                {% endif %}
-                                
-                                {% if shift.is_full %}
-                                    <span class="shift-status-badge shift-status-full">
-                                        Full
-                                    </span>
-                                {% else %}
-                                    <span class="shift-status-badge shift-status-available">
-                                        {{ shift.enrollment_count }}/{{ shift.job.max_volunteers|default:"∞" }} filled
-                                    </span>
-                                {% endif %}
-                            </div>
-                            
-                            <div class="shift-actions">
-                                {% if not shift.is_full %}
-                                    <button hx-post="{% url 'signup_for_shift' shift.id %}"
-                                            hx-target="#shift-{{ shift.id }}"
-                                            hx-swap="outerHTML"
-                                            class="shift-signup-btn">
-                                        Sign Up
-                                    </button>
-                                {% endif %}
+                                <div class="flex flex-col items-end space-y-2">
+                                    {% if shift.is_full %}
+                                        <div class="badge badge-error">Full</div>
+                                    {% else %}
+                                        <div class="badge badge-success">{{ shift.enrollment_count }}/{{ shift.job.max_volunteers|default:"∞" }} filled</div>
+                                        <button hx-post="{% url 'signup_for_shift' shift.id %}"
+                                                hx-target="#shift-{{ shift.id }}"
+                                                hx-swap="outerHTML"
+                                                class="btn btn-primary btn-sm">
+                                            Sign Up
+                                        </button>
+                                    {% endif %}
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -103,5 +101,7 @@
         {% endfor %}
     </div>
 {% else %}
-    <p class="shift-list-empty">No available shifts at this time.</p>
+    <div class="text-center py-8">
+        <div class="text-base-content opacity-60">No available shifts at this time.</div>
+    </div>
 {% endif %}

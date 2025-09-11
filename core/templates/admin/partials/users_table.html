@@ -1,0 +1,189 @@
+<div class="card">
+    <div class="card-header">
+        <h2 class="table-title">Users ({{ page_obj.paginator.count }})</h2>
+    </div>
+    
+    {% if page_obj %}
+        <div class="overflow-x-auto">
+            <table class="table table-zebra w-full">
+                <thead>
+                    <tr>
+                        <th>Real Name</th>
+                        <th>Playa Name</th>
+                        <th>Username</th>
+                        <th>Team Membership</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in page_obj %}
+                    <tr>
+                        <td>
+                            <div class="flex items-center space-x-3">
+                                <div class="avatar placeholder">
+                                    <div class="bg-neutral text-neutral-content rounded-full w-8 h-8">
+                                        <span class="text-xs">{{ user.get_full_name|default:user.username|first|upper }}</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="font-bold">{{ user.get_full_name|default:"No name set" }}</div>
+                                    <div class="text-sm opacity-70">{{ user.email }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            {% if user.playa_name %}
+                                <span class="badge badge-outline">"{{ user.playa_name }}"</span>
+                            {% else %}
+                                <span class="text-gray-400">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="font-mono">@{{ user.username }}</span>
+                            <div class="text-xs text-gray-500">
+                                {% if user.last_login %}
+                                    Last: {{ user.last_login|date:"M d, Y" }}
+                                {% else %}
+                                    Never logged in
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td>
+                            {% if user.teammembership_set.all %}
+                                <div class="space-y-1">
+                                    {% for membership in user.teammembership_set.all %}
+                                    <div>
+                                        <span class="badge {% if membership.role == 'lead' %}badge-blue{% elif membership.role == 'admin' %}badge-purple{% else %}badge-gray{% endif %} badge-sm">
+                                            {{ membership.team.name }}
+                                            {% if membership.role != 'member' %}({{ membership.get_role_display }}){% endif %}
+                                        </span>
+                                        {% if not membership.is_approved %}
+                                            <span class="badge badge-warning badge-sm">Pending</span>
+                                        {% endif %}
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <span class="text-gray-400">No teams</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="space-y-1">
+                                {% if user.is_superuser %}
+                                    <span class="badge badge-purple badge-sm">Superuser</span>
+                                {% elif user.is_staff %}
+                                    <span class="badge badge-info badge-sm">Staff</span>
+                                {% endif %}
+                                
+                                {% if user.is_active %}
+                                    <span class="badge badge-success badge-sm">Active</span>
+                                {% else %}
+                                    <span class="badge badge-error badge-sm">Inactive</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td>
+                            <div class="dropdown dropdown-end">
+                                <div tabindex="0" role="button" class="btn btn-ghost btn-xs">
+                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01"></path>
+                                    </svg>
+                                </div>
+                                <ul tabindex="0" class="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-52">
+                                    <!-- Activation Toggle -->
+                                    <li>
+                                        {% if user.is_active %}
+                                        <form method="POST" class="w-full">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="user_id" value="{{ user.id }}">
+                                            <input type="hidden" name="action" value="deactivate">
+                                            <button type="submit" class="w-full text-left text-warning" onclick="return confirm('Deactivate {{ user.username }}?')">
+                                                Deactivate User
+                                            </button>
+                                        </form>
+                                        {% else %}
+                                        <form method="POST" class="w-full">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="user_id" value="{{ user.id }}">
+                                            <input type="hidden" name="action" value="activate">
+                                            <button type="submit" class="w-full text-left text-success">
+                                                Activate User
+                                            </button>
+                                        </form>
+                                        {% endif %}
+                                    </li>
+                                    
+                                    <!-- Staff Toggle -->
+                                    {% if not user.is_superuser %}
+                                    <li>
+                                        {% if user.is_staff %}
+                                        <form method="POST" class="w-full">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="user_id" value="{{ user.id }}">
+                                            <input type="hidden" name="action" value="remove_staff">
+                                            <button type="submit" class="w-full text-left">
+                                                Remove Staff
+                                            </button>
+                                        </form>
+                                        {% else %}
+                                        <form method="POST" class="w-full">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="user_id" value="{{ user.id }}">
+                                            <input type="hidden" name="action" value="make_staff">
+                                            <button type="submit" class="w-full text-left">
+                                                Make Staff
+                                            </button>
+                                        </form>
+                                        {% endif %}
+                                    </li>
+                                    {% endif %}
+                                    
+                                    <!-- Password Reset -->
+                                    <li>
+                                        <form method="POST" class="w-full">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="user_id" value="{{ user.id }}">
+                                            <input type="hidden" name="action" value="reset_password">
+                                            <button type="submit" class="w-full text-left text-error" onclick="return confirm('Reset password for {{ user.username }}? A temporary password will be generated.')">
+                                                Reset Password
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <div class="pagination-container">
+            <div class="pagination">
+                {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}&{{ request.GET.urlencode }}" class="pagination-link">Previous</a>
+                {% endif %}
+                
+                <span class="pagination-current">
+                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                </span>
+                
+                {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}&{{ request.GET.urlencode }}" class="pagination-link">Next</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    {% else %}
+        <div class="card-body text-center py-16">
+            <svg class="h-16 w-16 mx-auto text-base-content opacity-40 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+            </svg>
+            <h3 class="text-xl font-semibold text-base-content mb-2">No users found</h3>
+            <p class="text-base-content opacity-70">Try adjusting your search or filter criteria.</p>
+        </div>
+    {% endif %}
+</div>

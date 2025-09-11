@@ -1,0 +1,5 @@
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    {% for action in actions %}
+        {% include 'components/action_card.html' with url=action.url title=action.title subtitle=action.subtitle color=action.color icon=action.icon %}
+    {% endfor %}
+</div>

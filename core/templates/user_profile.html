@@ -3,139 +3,167 @@
 {% block title %}My Profile - Volunteer Management{% endblock %}
 
 {% block content %}
-<div class="page-container">
-    <div class="page-header">
-        <nav class="breadcrumb">
-            <a href="{% url 'volunteer_dashboard' %}" class="breadcrumb-link">Dashboard</a>
-            <span class="breadcrumb-separator">/</span>
-            <span class="breadcrumb-current">My Profile</span>
-        </nav>
+<div class="container mx-auto px-4 py-8">
+    <div class="mb-8">
+        <div class="text-sm breadcrumbs mb-4">
+            <ul>
+                <li><a href="{% url 'volunteer_dashboard' %}" class="link link-primary">Dashboard</a></li>
+                <li>My Profile</li>
+            </ul>
+        </div>
         
         <div>
-            <h1 class="page-title">My Profile</h1>
-            <p class="page-subtitle">Manage your account settings and information</p>
+            <h1 class="text-3xl font-bold text-base-content">My Profile</h1>
+            <p class="mt-2 text-base-content opacity-70">Manage your account settings and information</p>
         </div>
     </div>
 
-    <div class="card-grid-2">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <!-- Profile Information -->
-        <div class="card">
+        <div class="card bg-base-100 shadow-xl">
             <div class="card-header">
-                <h2 class="table-title">Profile Information</h2>
+                <h2 class="card-title">Profile Information</h2>
             </div>
             <div class="card-body">
                 <form method="POST">
                     {% csrf_token %}
+                    <input type="hidden" name="form_type" value="profile">
                     
-                    <div class="form-grid-2">
-                        <div class="form-group">
-                            <label for="first_name" class="form-label">First Name</label>
-                            <input type="text" name="first_name" id="first_name" value="{{ user.first_name }}" class="form-input">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="form-control">
+                            <label class="label">
+                                <span class="label-text">First Name</span>
+                            </label>
+                            <input type="text" name="first_name" value="{{ user.first_name }}" class="input input-bordered" />
                         </div>
                         
-                        <div class="form-group">
-                            <label for="last_name" class="form-label">Last Name</label>
-                            <input type="text" name="last_name" id="last_name" value="{{ user.last_name }}" class="form-input">
+                        <div class="form-control">
+                            <label class="label">
+                                <span class="label-text">Last Name</span>
+                            </label>
+                            <input type="text" name="last_name" value="{{ user.last_name }}" class="input input-bordered" />
                         </div>
                     </div>
                     
-                    <div class="form-group">
-                        <label for="email" class="form-label">Email Address</label>
-                        <input type="email" name="email" id="email" value="{{ user.email }}" required class="form-input">
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text">Email Address</span>
+                        </label>
+                        <input type="email" name="email" value="{{ user.email }}" required class="input input-bordered" />
                     </div>
                     
-                    <div class="form-group">
-                        <label for="playa_name" class="form-label">Playa Name</label>
-                        <input type="text" name="playa_name" id="playa_name" value="{{ user.playa_name }}" class="form-input" placeholder="Your playa/nickname">
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text">Playa Name</span>
+                        </label>
+                        <input type="text" name="playa_name" value="{{ user.playa_name }}" placeholder="Your playa/nickname" class="input input-bordered" />
                     </div>
                     
-                    <div class="form-group">
-                        <label for="phone" class="form-label">Phone Number</label>
-                        <input type="tel" name="phone" id="phone" value="{{ user.phone }}" class="form-input" placeholder="(555) 123-4567">
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text">Phone Number</span>
+                        </label>
+                        <input type="tel" name="phone" value="{{ user.phone }}" placeholder="(555) 123-4567" class="input input-bordered" />
                     </div>
                     
-                    <div class="form-group">
-                        <label for="emergency_contact" class="form-label">Emergency Contact</label>
-                        <textarea name="emergency_contact" id="emergency_contact" rows="3" class="form-textarea" placeholder="Name, relationship, and phone number of emergency contact">{{ user.emergency_contact }}</textarea>
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text">Emergency Contact</span>
+                        </label>
+                        <textarea name="emergency_contact" rows="3" placeholder="Name, relationship, and phone number of emergency contact" class="textarea textarea-bordered">{{ user.emergency_contact }}</textarea>
                     </div>
                     
-                    <button type="submit" class="btn btn-primary">Update Profile</button>
+                    <div class="form-control mt-6">
+                        <button type="submit" class="btn btn-primary">Update Profile</button>
+                    </div>
                 </form>
             </div>
         </div>
 
         <!-- Change Password -->
-        <div class="card">
+        <div class="card bg-base-100 shadow-xl">
             <div class="card-header">
-                <h2 class="table-title">Change Password</h2>
+                <h2 class="card-title">Change Password</h2>
             </div>
             <div class="card-body">
                 <form method="POST">
                     {% csrf_token %}
-                    <input type="hidden" name="change_password" value="1">
+                    <input type="hidden" name="form_type" value="password">
                     
-                    <div class="form-group">
-                        <label for="{{ password_form.old_password.id_for_label }}" class="form-label">Current Password</label>
-                        {{ password_form.old_password }}
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text">Current Password</span>
+                        </label>
+                        <input type="password" name="old_password" class="input input-bordered" />
                         {% if password_form.old_password.errors %}
-                        <div class="form-error">{{ password_form.old_password.errors.0 }}</div>
+                        <label class="label">
+                            <span class="label-text-alt text-error">{{ password_form.old_password.errors.0 }}</span>
+                        </label>
                         {% endif %}
                     </div>
                     
-                    <div class="form-group">
-                        <label for="{{ password_form.new_password1.id_for_label }}" class="form-label">New Password</label>
-                        {{ password_form.new_password1 }}
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text">New Password</span>
+                        </label>
+                        <input type="password" name="new_password1" class="input input-bordered" />
                         {% if password_form.new_password1.errors %}
-                        <div class="form-error">{{ password_form.new_password1.errors.0 }}</div>
+                        <label class="label">
+                            <span class="label-text-alt text-error">{{ password_form.new_password1.errors.0 }}</span>
+                        </label>
                         {% endif %}
                     </div>
                     
-                    <div class="form-group">
-                        <label for="{{ password_form.new_password2.id_for_label }}" class="form-label">Confirm New Password</label>
-                        {{ password_form.new_password2 }}
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text">Confirm New Password</span>
+                        </label>
+                        <input type="password" name="new_password2" class="input input-bordered" />
                         {% if password_form.new_password2.errors %}
-                        <div class="form-error">{{ password_form.new_password2.errors.0 }}</div>
+                        <label class="label">
+                            <span class="label-text-alt text-error">{{ password_form.new_password2.errors.0 }}</span>
+                        </label>
                         {% endif %}
                     </div>
                     
-                    <button type="submit" class="btn btn-primary">Change Password</button>
+                    <div class="form-control mt-6">
+                        <button type="submit" class="btn btn-primary">Change Password</button>
+                    </div>
                 </form>
             </div>
         </div>
     </div>
 
     <!-- Team Memberships -->
-    {% if team_memberships %}
-    <div class="card mt-8">
+    {% if my_teams %}
+    <div class="card bg-base-100 shadow-xl mt-8">
         <div class="card-header">
-            <h2 class="table-title">My Teams</h2>
+            <h2 class="card-title">My Teams</h2>
         </div>
-        <div class="list-divided">
-            {% for membership in team_memberships %}
-            <div class="list-item">
-                <div class="flex-between">
-                    <div>
-                        <h3 class="card-title">{{ membership.team.name }}</h3>
-                        <p class="page-subtitle">{{ membership.team.description }}</p>
-                        <div class="meta-row">
-                            <span class="meta-item">Joined {{ membership.joined_at|date:"M d, Y" }}</span>
-                            <span class="meta-item">Role: {{ membership.get_role_display }}</span>
-                        </div>
+        <div class="card-body">
+            {% for membership in my_teams %}
+            <div class="flex justify-between items-start py-4 border-b border-base-300 last:border-b-0">
+                <div>
+                    <h3 class="font-semibold text-base-content">{{ membership.team.name }}</h3>
+                    <p class="text-sm opacity-70">{{ membership.team.description }}</p>
+                    <div class="flex items-center space-x-4 mt-2 text-sm opacity-60">
+                        <span>Joined {{ membership.joined_at|date:"M d, Y" }}</span>
+                        <span>Role: {{ membership.get_role_display }}</span>
                     </div>
+                </div>
+                
+                <div class="flex flex-col space-y-2">
+                    {% if membership.is_approved %}
+                    <span class="badge badge-success badge-sm">Active Member</span>
+                    {% else %}
+                    <span class="badge badge-warning badge-sm">Pending Approval</span>
+                    {% endif %}
                     
-                    <div>
-                        {% if membership.is_approved %}
-                        <span class="badge badge-success">Active Member</span>
-                        {% else %}
-                        <span class="badge badge-warning">Pending Approval</span>
-                        {% endif %}
-                        
-                        {% if membership.role == 'lead' %}
-                        <span class="badge badge-blue">Team Lead</span>
-                        {% elif membership.role == 'admin' %}
-                        <span class="badge badge-purple">Admin</span>
-                        {% endif %}
-                    </div>
+                    {% if membership.role == 'lead' %}
+                    <span class="badge badge-primary badge-sm">Team Lead</span>
+                    {% elif membership.role == 'admin' %}
+                    <span class="badge badge-secondary badge-sm">Admin</span>
+                    {% endif %}
                 </div>
             </div>
             {% endfor %}

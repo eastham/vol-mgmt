@@ -11,6 +11,7 @@ from django.contrib import messages
 from django.http import HttpResponse, JsonResponse, HttpResponseForbidden
 from django.views.decorators.http import require_http_methods
 from django.utils import timezone
+from django.urls import reverse
 
 from ..models import *
 
@@ -149,6 +150,38 @@ def team_admin(request, team_id):
     pending_members = TeamMembership.objects.filter(team=team, is_approved=False).count()
     total_jobs = Job.objects.filter(team=team).count()
     
+    # Build team actions for action grid
+    team_actions = [
+        {
+            'url': reverse('checkin_dashboard'),
+            'title': 'Check In/Out',
+            'subtitle': 'Manage attendance',
+            'color': 'success',
+            'icon': '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>'
+        },
+        {
+            'url': reverse('duty_tracker'),
+            'title': "Who's On Duty",
+            'subtitle': 'Current shifts',
+            'color': 'info',
+            'icon': '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>'
+        },
+        {
+            'url': reverse('calendar_signup'),
+            'title': 'View Calendar',
+            'subtitle': 'See all shifts',
+            'color': 'secondary',
+            'icon': '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>'
+        },
+        {
+            'url': reverse('team_membership', args=[team.id]),
+            'title': 'Team Members',
+            'subtitle': 'Manage membership',
+            'color': 'warning',
+            'icon': '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 515.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>'
+        }
+    ]
+
     context = {
         'team': team,
         'current_event': current_event,
@@ -158,6 +191,7 @@ def team_admin(request, team_id):
         'total_members': total_members,
         'pending_members': pending_members,
         'total_jobs': total_jobs,
+        'team_actions': team_actions,
     }
     
     return render(request, 'admin/team_admin.html', context)
@@ -495,7 +529,7 @@ def custom_fields(request):
         return redirect('custom_fields')
     
     # Get existing custom fields
-    custom_fields = CustomFieldDefinition.objects.all().order_by('content_type', 'name')
+    custom_fields = CustomFieldDefinition.objects.all().order_by('field_name')
     
     # Get available content types for the dropdown
     from django.contrib.auth import get_user_model
@@ -602,13 +636,39 @@ def user_management(request):
         return redirect('user_management')
     
     context = {
-        'users': users_page,
+        'page_obj': users_page,
         'teams': teams,
-        'search_query': search_query,
+        'search': search_query,
         'team_filter': team_filter,
         'status_filter': status_filter,
         'current_event': current_event,
-        'paginator': paginator,
     }
     
+    # If this is an HTMX request, return just the table content
+    if request.headers.get('HX-Request'):
+        return render(request, 'admin/partials/users_table.html', context)
+    
     return render(request, 'admin/user_management.html', context)
+
+
+@login_required
+@staff_required
+def user_autocomplete(request):
+    """HTMX endpoint for user search autocomplete"""
+    from django.db.models import Q
+    from django.contrib.auth import get_user_model
+    
+    query = request.GET.get('q', '').strip()
+    if not query or len(query) < 2:
+        return render(request, 'admin/partials/user_autocomplete.html', {'users': []})
+    
+    User = get_user_model()
+    users = User.objects.filter(
+        Q(username__icontains=query) |
+        Q(email__icontains=query) |
+        Q(first_name__icontains=query) |
+        Q(last_name__icontains=query) |
+        Q(playa_name__icontains=query)
+    ).select_related('customer')[:10]
+    
+    return render(request, 'admin/partials/user_autocomplete.html', {'users': users, 'query': query})

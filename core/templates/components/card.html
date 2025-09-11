@@ -1,0 +1,10 @@
+<div class="bg-white rounded-lg shadow{% if extra_classes %} {{ extra_classes }}{% endif %}">
+    {% if title %}
+    <div class="px-6 py-4 border-b border-gray-200{% if title_classes %} {{ title_classes }}{% endif %}">
+        <h3 class="text-lg font-semibold text-gray-900">{{ title }}</h3>
+    </div>
+    {% endif %}
+    <div class="{% if no_padding %}{% else %}p-6{% endif %}{% if body_classes %} {{ body_classes }}{% endif %}">
+        {{ content }}
+    </div>
+</div>

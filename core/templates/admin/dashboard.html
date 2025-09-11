@@ -3,10 +3,10 @@
 {% block title %}Admin Dashboard - Volunteer Management{% endblock %}
 
 {% block content %}
-<div class="page-container">
-    <div class="page-header">
-        <h1 class="page-title">Admin Dashboard</h1>
-        <p class="page-subtitle">
+<div class="container mx-auto px-4 py-8">
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-base-content">Admin Dashboard</h1>
+        <p class="mt-2 text-base-content opacity-70">
             {% if current_event %}
                 Managing teams for {{ current_event.name }}
             {% else %}
@@ -22,70 +22,84 @@
     {% endif %}
 
     <!-- Quick Actions -->
-    <div class="card-grid mb-8">
-        <a href="{% url 'duty_tracker' %}" class="action-card action-card-green">
-            <div class="action-card-content">
-                {% include 'partials/icons.html' with icon='clock' class='action-card-icon' %}
-                <div>
-                    <h3 class="action-card-title">Who's On Duty</h3>
-                    <p class="action-card-subtitle">View current shifts</p>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+        <a href="{% url 'duty_tracker' %}" class="card bg-base-100 shadow-xl hover:shadow-2xl transition-shadow">
+            <div class="card-body">
+                <div class="flex items-center">
+                    <div class="text-success mr-4">
+                        <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="card-title text-base">Who's On Duty</h3>
+                        <p class="text-sm opacity-60">View current shifts</p>
+                    </div>
                 </div>
             </div>
         </a>
         
-        <a href="{% url 'checkin_dashboard' %}" class="action-card action-card-blue">
-            <div class="action-card-content">
-                <svg class="action-card-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
-                </svg>
-                <div>
-                    <h3 class="action-card-title">Check In/Out</h3>
-                    <p class="action-card-subtitle">Manage attendance</p>
+        <a href="{% url 'checkin_dashboard' %}" class="card bg-base-100 shadow-xl hover:shadow-2xl transition-shadow">
+            <div class="card-body">
+                <div class="flex items-center">
+                    <div class="text-primary mr-4">
+                        <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="card-title text-base">Check In/Out</h3>
+                        <p class="text-sm opacity-60">Manage attendance</p>
+                    </div>
                 </div>
             </div>
         </a>
         
-        <a href="{% url 'volunteer_dashboard' %}" class="action-card action-card-purple">
-            <div class="action-card-content">
-                <svg class="action-card-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z"></path>
-                </svg>
-                <div>
-                    <h3 class="action-card-title">Volunteer View</h3>
-                    <p class="action-card-subtitle">See regular dashboard</p>
-                </div>
-            </div>
-        </a>
-        
-        <a href="{% url 'performance_feedback' %}" class="action-card action-card-orange">
-            <div class="action-card-content">
-                <svg class="action-card-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
-                </svg>
-                <div>
-                    <h3 class="action-card-title">Performance Feedback</h3>
-                    <p class="action-card-subtitle">Add volunteer notes</p>
+        <a href="{% url 'performance_feedback' %}" class="card bg-base-100 shadow-xl hover:shadow-2xl transition-shadow">
+            <div class="card-body">
+                <div class="flex items-center">
+                    <div class="text-accent mr-4">
+                        <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="card-title text-base">Performance Feedback</h3>
+                        <p class="text-sm opacity-60">Add volunteer notes</p>
+                    </div>
                 </div>
             </div>
         </a>
         
         {% if user.is_staff %}
-        <a href="{% url 'custom_fields' %}" class="action-card action-card-gray">
-            <div class="action-card-content">
-                {% include 'partials/icons.html' with icon='document' class='action-card-icon' %}
-                <div>
-                    <h3 class="action-card-title">Custom Fields</h3>
-                    <p class="action-card-subtitle">Manage data schema</p>
+        <a href="{% url 'custom_fields' %}" class="card bg-base-100 shadow-xl hover:shadow-2xl transition-shadow">
+            <div class="card-body">
+                <div class="flex items-center">
+                    <div class="text-neutral mr-4">
+                        <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="card-title text-base">Custom Fields</h3>
+                        <p class="text-sm opacity-60">Manage data schema</p>
+                    </div>
                 </div>
             </div>
         </a>
         
-        <a href="{% url 'user_management' %}" class="action-card action-card-indigo">
-            <div class="action-card-content">
-                {% include 'partials/icons.html' with icon='users' class='action-card-icon' %}
-                <div>
-                    <h3 class="action-card-title">User Management</h3>
-                    <p class="action-card-subtitle">Manage accounts</p>
+        <a href="{% url 'user_management' %}" class="card bg-base-100 shadow-xl hover:shadow-2xl transition-shadow">
+            <div class="card-body">
+                <div class="flex items-center">
+                    <div class="text-info mr-4">
+                        <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="card-title text-base">User Management</h3>
+                        <p class="text-sm opacity-60">Manage accounts</p>
+                    </div>
                 </div>
             </div>
         </a>
@@ -93,76 +107,73 @@
     </div>
 
     <!-- Teams Overview -->
-    <div class="card">
-        <div class="card-header">
-            <h2 class="text-xl font-semibold text-gray-900">Your Teams</h2>
-        </div>
+    <div class="mb-8">
+        <h2 class="text-2xl font-bold text-base-content mb-6">Teams You Manage</h2>
         
         {% if team_stats %}
-            <div class="list-divided">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {% for stat in team_stats %}
-                <div class="list-item-hover">
-                    <div class="flex-between">
-                        <div>
-                            <h3 class="text-lg font-medium text-gray-900">
-                                <a href="{% url 'team_admin' stat.team.id %}" class="hover:text-purple-600">
+                <div class="card bg-base-100 shadow-xl">
+                    <div class="card-body">
+                        <div class="mb-4">
+                            <h3 class="card-title">
+                                <a href="{% url 'team_admin' stat.team.id %}" class="link link-primary">
                                     {{ stat.team.name }}
                                 </a>
                             </h3>
-                            <p class="page-subtitle mt-1">{{ stat.team.description }}</p>
+                            <p class="text-base-content opacity-70 mt-1">{{ stat.team.description }}</p>
                         </div>
                         
-                        <div class="flex space-x-6 text-sm">
-                            <div class="text-center">
-                                <div class="stat-value-large text-blue-600">{{ stat.staffed_shifts }}</div>
-                                <div class="text-meta">Staffed</div>
+                        <div class="stats stats-vertical lg:stats-horizontal shadow mb-4">
+                            <div class="stat">
+                                <div class="stat-value text-primary">{{ stat.staffed_shifts }}</div>
+                                <div class="stat-title">Staffed</div>
                             </div>
-                            <div class="text-center">
-                                <div class="stat-value-large text-gray-600">{{ stat.total_shifts }}</div>
-                                <div class="text-meta">Total Shifts</div>
+                            <div class="stat">
+                                <div class="stat-value">{{ stat.total_shifts }}</div>
+                                <div class="stat-title">Total Shifts</div>
                             </div>
                             {% if stat.pending_memberships > 0 %}
-                            <div class="text-center">
-                                <div class="stat-value-large text-orange-600">{{ stat.pending_memberships }}</div>
-                                <div class="text-meta">Pending</div>
+                            <div class="stat">
+                                <div class="stat-value text-warning">{{ stat.pending_memberships }}</div>
+                                <div class="stat-title">Pending</div>
                             </div>
                             {% endif %}
                         </div>
-                    </div>
                     
-                    <!-- Progress bar -->
-                    {% if stat.total_shifts > 0 %}
-                    <div class="progress-container">
-                        <div class="progress-labels">
-                            <span>Shift Coverage</span>
-                            <span>{{ stat.staffed_shifts }}/{{ stat.total_shifts }}</span>
+                        <!-- Progress bar -->
+                        {% if stat.total_shifts > 0 %}
+                        <div class="mb-4">
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="text-base-content opacity-70">Shift Coverage</span>
+                                <span class="text-base-content opacity-70">{{ stat.staffed_shifts }}/{{ stat.total_shifts }}</span>
+                            </div>
+                            <progress class="progress progress-primary" value="{{ stat.staffed_shifts }}" max="{{ stat.total_shifts }}"></progress>
                         </div>
-                        <div class="progress-bar">
-                            <div class="progress-fill progress-fill-blue" 
-                                 style="width: {% widthratio stat.staffed_shifts stat.total_shifts 100 %}%"></div>
-                        </div>
-                    </div>
-                    {% endif %}
+                        {% endif %}
                     
                     <!-- Action buttons -->
-                    <div class="mt-4 space-x-2">
-                        <a href="{% url 'team_admin' stat.team.id %}" class="btn-sm btn-secondary">
-                            <svg class="icon-sm mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div class="card-actions justify-end">
+                        <a href="{% url 'team_admin' stat.team.id %}" class="btn btn-primary btn-sm">
+                            <svg class="h-4 w-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
                             </svg>
                             Manage
                         </a>
-                        <a href="{% url 'manage_jobs' stat.team.id %}" class="btn-sm btn-secondary">Jobs</a>
-                        <a href="{% url 'manage_shifts' stat.team.id %}" class="btn-sm btn-secondary">Shifts</a>
+                        <a href="{% url 'manage_jobs' stat.team.id %}" class="btn btn-secondary btn-sm">Jobs</a>
+                        <a href="{% url 'manage_shifts' stat.team.id %}" class="btn btn-secondary btn-sm">Shifts</a>
+                        </div>
                     </div>
                 </div>
                 {% endfor %}
             </div>
         {% else %}
-            <div class="p-6 text-center text-gray-500">
-                <p>You don't have admin access to any teams yet.</p>
-                <p class="mt-2">Contact a system administrator to be granted team lead permissions.</p>
+            <div class="card bg-base-100 shadow-xl">
+                <div class="card-body text-center">
+                    <p class="text-base-content opacity-70">You don't have admin access to any teams yet.</p>
+                    <p class="text-base-content opacity-70 mt-2">Contact a system administrator to be granted team lead permissions.</p>
+                </div>
             </div>
         {% endif %}
     </div>

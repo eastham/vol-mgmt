@@ -3,28 +3,28 @@
 {% block title %}Manage Shifts - {{ team.name }} - Volunteer Management{% endblock %}
 
 {% block content %}
-<div class="page-container">
-    <div class="page-header">
-        <nav class="breadcrumb">
-            <a href="{% url 'admin_dashboard' %}" class="breadcrumb-link">Admin Dashboard</a>
-            <span class="breadcrumb-separator">/</span>
-            <a href="{% url 'team_admin' team.id %}" class="breadcrumb-link">{{ team.name }}</a>
-            <span class="breadcrumb-separator">/</span>
-            <span class="breadcrumb-current">Manage Shifts</span>
-        </nav>
+<div class="container mx-auto px-4 py-8">
+    <div class="mb-8">
+        <div class="text-sm breadcrumbs mb-4">
+            <ul>
+                <li><a href="{% url 'admin_dashboard' %}" class="link link-primary">Admin Dashboard</a></li>
+                <li><a href="{% url 'team_admin' team.id %}" class="link link-primary">{{ team.name }}</a></li>
+                <li>Manage Shifts</li>
+            </ul>
+        </div>
         
-        <div class="flex-between">
+        <div class="flex justify-between items-start">
             <div>
-                <h1 class="page-title">Manage Shifts</h1>
-                <p class="page-subtitle">{{ team.name }}</p>
+                <h1 class="text-3xl font-bold text-base-content">Manage Shifts</h1>
+                <p class="mt-2 text-base-content opacity-70">{{ team.name }}</p>
                 {% if current_event %}
-                    <p class="page-meta">{{ current_event.name }}</p>
+                    <p class="text-sm opacity-60">{{ current_event.name }}</p>
                 {% endif %}
             </div>
             
             {% if jobs %}
-            <button onclick="openShiftModal()" class="btn btn-info">
-                <svg class="icon-sm mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <button onclick="openShiftModal()" class="btn btn-primary">
+                <svg class="h-4 w-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
                 </svg>
                 Add New Shift
@@ -48,9 +48,9 @@
 
     <!-- Calendar View -->
     {% if jobs and current_event %}
-    <div class="card mb-8">
+    <div class="card bg-base-100 shadow-xl mb-8">
         <div class="card-header">
-            <h2 class="table-title">Shift Calendar</h2>
+            <h2 class="card-title">Shift Calendar</h2>
         </div>
         <div class="card-body">
             <div id="calendar"></div>

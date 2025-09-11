@@ -13,33 +13,10 @@
     </div>
 
     <!-- Controls -->
-    <div class="bg-white rounded-lg shadow mb-6 p-6">
-        <div class="flex justify-between items-center">
-            <div class="flex items-center space-x-4">
-                <!-- Team Filter -->
-                <label for="team-filter" class="text-sm font-medium text-gray-700">Filter by Team:</label>
-                <select id="team-filter" class="border border-gray-300 rounded-md px-3 py-2 text-sm">
-                    <option value="">All Teams</option>
-                    {% for membership in my_teams %}
-                        <option value="{{ membership.team.id }}">{{ membership.team.name }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-            <div class="flex items-center space-x-4">
-                <!-- View Toggle -->
-                <div class="flex bg-gray-100 rounded-lg p-1">
-                    <button id="month-view" class="px-3 py-1 text-sm font-medium text-gray-700 bg-white rounded shadow-sm">Month</button>
-                    <button id="week-view" class="px-3 py-1 text-sm font-medium text-gray-500 hover:text-gray-700">Week</button>
-                    <button id="day-view" class="px-3 py-1 text-sm font-medium text-gray-500 hover:text-gray-700">Day</button>
-                </div>
-            </div>
-        </div>
-    </div>
+    {% include 'components/team_filter.html' %}
 
     <!-- Calendar Container -->
-    <div class="bg-white rounded-lg shadow p-6">
-        <div id="calendar"></div>
-    </div>
+    {% include 'components/card.html' with content='<div id="calendar"></div>' %}
 
     <!-- Shift Details Modal -->
     <div id="shift-modal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
@@ -103,22 +80,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
     calendar.render();
 
-    // View toggle buttons
-    document.getElementById('month-view').addEventListener('click', function() {
-        calendar.changeView('dayGridMonth');
-        updateActiveViewButton('month-view');
-    });
-
-    document.getElementById('week-view').addEventListener('click', function() {
-        calendar.changeView('timeGridWeek');
-        updateActiveViewButton('week-view');
-    });
-
-    document.getElementById('day-view').addEventListener('click', function() {
-        calendar.changeView('timeGridDay');
-        updateActiveViewButton('day-view');
-    });
-
     // Team filter
     document.getElementById('team-filter').addEventListener('change', function() {
         calendar.refetchEvents();
@@ -134,17 +95,6 @@ document.addEventListener('DOMContentLoaded', function() {
             document.getElementById('shift-modal').classList.add('hidden');
         }
     });
-
-    function updateActiveViewButton(activeId) {
-        document.querySelectorAll('#month-view, #week-view, #day-view').forEach(btn => {
-            btn.classList.remove('bg-white', 'rounded', 'shadow-sm', 'text-gray-700');
-            btn.classList.add('text-gray-500', 'hover:text-gray-700');
-        });
-        
-        const activeBtn = document.getElementById(activeId);
-        activeBtn.classList.add('bg-white', 'rounded', 'shadow-sm', 'text-gray-700');
-        activeBtn.classList.remove('text-gray-500', 'hover:text-gray-700');
-    }
 
     async function loadCalendarEvents(fetchInfo, successCallback, failureCallback) {
         try {

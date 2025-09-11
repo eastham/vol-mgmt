@@ -3,130 +3,127 @@
 {% block title %}Dashboard - Volunteer Management{% endblock %}
 
 {% block content %}
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+<div class="container mx-auto px-4 py-8">
     <!-- Header -->
-    <div class="bg-gradient-to-r from-purple-600 to-indigo-600 rounded-lg shadow-lg p-6 text-white mb-8">
-        <h1 class="text-3xl font-bold mb-2">
-            Welcome back, {{ user.first_name|default:user.username }}!
-            {% if user.playa_name %}
-                <span class="text-purple-200">({{ user.playa_name }})</span>
-            {% endif %}
-        </h1>
-        {% if current_event %}
-            <p class="text-purple-200">{{ current_event.name }} • {{ current_event.start_date }} - {{ current_event.end_date }}</p>
-        {% endif %}
+    <div class="hero bg-primary text-primary-content rounded-lg shadow-xl p-6 mb-8">
+        <div class="hero-content text-center">
+            <div class="max-w-md">
+                <h1 class="text-4xl font-bold mb-2">
+                    Welcome back, {{ user.first_name|default:user.username }}!
+                    {% if user.playa_name %}
+                        <div class="text-xl opacity-80">({{ user.playa_name }})</div>
+                    {% endif %}
+                </h1>
+                {% if current_event %}
+                    <p class="opacity-80">{{ current_event.name }} • {{ current_event.start_date }} - {{ current_event.end_date }}</p>
+                {% endif %}
+            </div>
+        </div>
     </div>
     
     <!-- Stats Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-        <div class="dashboard-stat-card">
-            <div class="dashboard-stat-content">
-                <div class="dashboard-stat-icon-container dashboard-stat-icon-purple">
-                    {% include 'components/icons.html' with icon='clock' class='dashboard-stat-icon' %}
-                </div>
-                <div class="dashboard-stat-text">
-                    <p class="dashboard-stat-label">Total Hours</p>
-                    <p class="dashboard-stat-value">{{ total_hours|floatformat:1 }}</p>
-                </div>
+    <div id="dashboard-stats" class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div class="stat bg-base-100 shadow">
+            <div class="stat-figure text-secondary">
+                {% include 'components/icons.html' with icon='clock' class='w-8 h-8' %}
             </div>
+            <div class="stat-title">Total Hours</div>
+            <div class="stat-value text-secondary">{{ total_hours|floatformat:1 }}</div>
         </div>
         
-        <div class="dashboard-stat-card">
-            <div class="dashboard-stat-content">
-                <div class="dashboard-stat-icon-container dashboard-stat-icon-indigo">
-                    {% include 'components/icons.html' with icon='dashboard' class='dashboard-stat-icon' %}
-                </div>
-                <div class="dashboard-stat-text">
-                    <p class="dashboard-stat-label">Shifts Signed Up</p>
-                    <p class="dashboard-stat-value">{{ my_enrollments|length }}</p>
-                </div>
+        <div class="stat bg-base-100 shadow">
+            <div class="stat-figure text-primary">
+                {% include 'components/icons.html' with icon='dashboard' class='w-8 h-8' %}
             </div>
+            <div class="stat-title">Shifts Signed Up</div>
+            <div class="stat-value text-primary">{{ my_enrollments|length }}</div>
         </div>
         
-        <div class="dashboard-stat-card">
-            <div class="dashboard-stat-content">
-                <div class="dashboard-stat-icon-container dashboard-stat-icon-blue">
-                    {% include 'components/icons.html' with icon='users' class='dashboard-stat-icon' %}
-                </div>
-                <div class="dashboard-stat-text">
-                    <p class="dashboard-stat-label">My Teams</p>
-                    <p class="dashboard-stat-value">{{ my_teams|length }}</p>
-                </div>
+        <div class="stat bg-base-100 shadow">
+            <div class="stat-figure text-accent">
+                {% include 'components/icons.html' with icon='users' class='w-8 h-8' %}
             </div>
+            <div class="stat-title">My Teams</div>
+            <div class="stat-value text-accent">{{ my_teams|length }}</div>
         </div>
         
-        <div class="dashboard-stat-card">
-            <div class="dashboard-stat-content">
-                <div class="dashboard-stat-icon-container dashboard-stat-icon-green">
-                    {% include 'components/icons.html' with icon='checkmark-circle' class='dashboard-stat-icon' %}
-                </div>
-                <div class="dashboard-stat-text">
-                    <p class="dashboard-stat-label">Status</p>
-                    <p class="dashboard-stat-value">{{ participation.get_status_display|default:"Active" }}</p>
-                </div>
+        <div class="stat bg-base-100 shadow">
+            <div class="stat-figure text-success">
+                {% include 'components/icons.html' with icon='checkmark-circle' class='w-8 h-8' %}
             </div>
+            <div class="stat-title">Status</div>
+            <div class="stat-value text-success">{{ participation.get_status_display|default:"Active" }}</div>
         </div>
     </div>
     
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <!-- My Upcoming Shifts -->
-        <div class="bg-white rounded-lg shadow">
-            <div class="p-6 border-b border-gray-200">
-                <h2 class="text-xl font-semibold text-gray-900">My Upcoming Shifts</h2>
+        <div class="card bg-base-100 shadow-xl">
+            <div class="card-header">
+                <h2 class="card-title">My Upcoming Shifts</h2>
             </div>
-            <div class="p-6">
+            <div class="card-body">
                 {% if my_enrollments %}
                     <div class="space-y-4">
                         {% for enrollment in my_enrollments|slice:":5" %}
-                            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
-                                <div class="flex-1">
-                                    <h3 class="font-semibold text-gray-900">{{ enrollment.shift.job.name }}</h3>
-                                    <p class="text-sm text-gray-600">{{ enrollment.shift.job.team.name }}</p>
-                                    <div class="flex items-center mt-1 text-sm text-gray-500">
-                                        <svg class="h-4 w-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                                        </svg>
-                                        {{ enrollment.shift.start_time|date:"M d, Y" }}
-                                        <svg class="h-4 w-4 ml-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                        </svg>
-                                        {{ enrollment.shift.start_time|date:"g:i A" }} - {{ enrollment.shift.end_time|date:"g:i A" }}
+                            <div class="card bg-base-200 hover:bg-base-300 transition-colors">
+                                <div class="card-body compact">
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex-1">
+                                            <h3 class="card-title text-base">{{ enrollment.shift.job.name }}</h3>
+                                            <p class="text-sm opacity-70">{{ enrollment.shift.job.team.name }}</p>
+                                            <div class="flex items-center mt-1 text-sm opacity-60">
+                                                <svg class="h-4 w-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                                </svg>
+                                                {{ enrollment.shift.start_time|date:"M d, Y" }}
+                                                <svg class="h-4 w-4 ml-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                                </svg>
+                                                {{ enrollment.shift.start_time|date:"g:i A" }} - {{ enrollment.shift.end_time|date:"g:i A" }}
+                                            </div>
+                                        </div>
+                                        <div class="card-actions">
+                                            <button hx-post="{% url 'cancel_shift' enrollment.id %}"
+                                                    hx-target="#shift-{{ enrollment.shift.id }}"
+                                                    hx-swap="outerHTML"
+                                                    hx-trigger="click"
+                                                    hx-include="[name='csrfmiddlewaretoken']"
+                                                    hx-on::after-request="htmx.trigger('#dashboard-stats', 'refresh-stats')"
+                                                    class="btn btn-error btn-sm">
+                                                Cancel
+                                            </button>
+                                        </div>
                                     </div>
-                                </div>
-                                <div class="ml-4">
-                                    <button hx-post="{% url 'cancel_shift' enrollment.id %}"
-                                            hx-target="#shift-{{ enrollment.shift.id }}"
-                                            hx-swap="outerHTML"
-                                            class="text-red-600 hover:text-red-800 text-sm font-medium">
-                                        Cancel
-                                    </button>
                                 </div>
                             </div>
                         {% endfor %}
                     </div>
                 {% else %}
-                    <p class="text-gray-500 text-center py-8">You haven't signed up for any shifts yet.</p>
+                    <div class="text-center py-8">
+                        <div class="text-base-content opacity-60">You haven't signed up for any shifts yet.</div>
+                    </div>
                 {% endif %}
             </div>
         </div>
         
         <!-- Available Shifts -->
-        <div class="bg-white rounded-lg shadow">
-            <div class="p-6 border-b border-gray-200">
+        <div class="card bg-base-100 shadow-xl">
+            <div class="card-header">
                 <div class="flex justify-between items-center">
-                    <h2 class="text-xl font-semibold text-gray-900">Available Shifts</h2>
+                    <h2 class="card-title">Available Shifts</h2>
                     <button hx-get="{% url 'available_shifts' %}"
                             hx-target="#available-shifts-list"
                             hx-swap="innerHTML"
-                            class="text-indigo-600 hover:text-indigo-800 text-sm font-medium">
-                        <svg class="h-5 w-5 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            class="btn btn-ghost btn-sm">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
                         </svg>
                         Refresh
                     </button>
                 </div>
             </div>
-            <div class="p-6">
+            <div class="card-body">
                 <div id="available-shifts-list">
                     {% include 'partials/shift_list.html' with shifts=available_shifts %}
                 </div>
@@ -135,34 +132,36 @@
     </div>
     
     <!-- My Teams Section -->
-    <div class="mt-8 bg-white rounded-lg shadow">
-        <div class="p-6 border-b border-gray-200">
-            <h2 class="text-xl font-semibold text-gray-900">My Teams</h2>
+    <div class="card bg-base-100 shadow-xl mt-8">
+        <div class="card-header">
+            <h2 class="card-title">My Teams</h2>
         </div>
-        <div class="p-6">
+        <div class="card-body">
             {% if my_teams %}
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     {% for membership in my_teams %}
-                        <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
-                            <h3 class="font-semibold text-gray-900">{{ membership.team.name }}</h3>
-                            <p class="text-sm text-gray-600 mt-1">{{ membership.team.description|truncatewords:15 }}</p>
-                            <div class="mt-2">
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                                    {{ membership.get_role_display }}
-                                </span>
+                        <div class="card bg-base-100 border hover:shadow-lg transition-shadow">
+                            <div class="card-body compact">
+                                <h3 class="card-title text-base">{{ membership.team.name }}</h3>
+                                <p class="text-sm opacity-70">{{ membership.team.description|truncatewords:15 }}</p>
+                                <div class="card-actions justify-start mt-2">
+                                    <div class="badge badge-neutral badge-sm">
+                                        {{ membership.get_role_display }}
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     {% endfor %}
                 </div>
                 <div class="mt-4 text-center">
-                    <a href="{% url 'team_list' %}" class="text-indigo-600 hover:text-indigo-800 font-medium">
+                    <a href="{% url 'team_list' %}" class="link link-primary font-medium">
                         Browse all teams →
                     </a>
                 </div>
             {% else %}
-                <p class="text-gray-500 text-center py-8">You haven't joined any teams yet.</p>
-                <div class="text-center">
-                    <a href="{% url 'team_list' %}" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700">
+                <div class="text-center py-8">
+                    <p class="text-base-content opacity-60 mb-4">You haven't joined any teams yet.</p>
+                    <a href="{% url 'team_list' %}" class="btn btn-primary">
                         Join a Team
                     </a>
                 </div>
@@ -170,4 +169,22 @@
         </div>
     </div>
 </div>
+
+<script>
+// Add HTMX event handler to refresh stats after shift changes
+document.body.addEventListener('refresh-stats', function(evt) {
+    // Refresh the dashboard stats
+    htmx.ajax('GET', '{% url "dashboard_stats" %}', {
+        target: '#dashboard-stats',
+        swap: 'innerHTML'
+    });
+});
+
+// Also refresh stats when available shifts are updated (in case someone signed up)
+document.body.addEventListener('htmx:afterRequest', function(evt) {
+    if (evt.detail.xhr.responseURL && evt.detail.xhr.responseURL.includes('available_shifts')) {
+        htmx.trigger('#dashboard-stats', 'refresh-stats');
+    }
+});
+</script>
 {% endblock %}

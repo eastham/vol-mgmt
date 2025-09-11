@@ -3,37 +3,38 @@
 {% block title %}Who's On Duty - Volunteer Management{% endblock %}
 
 {% block content %}
-<div class="page-container">
-    <div class="page-header">
-        <nav class="breadcrumb">
-            <a href="{% url 'admin_dashboard' %}" class="breadcrumb-link">Admin Dashboard</a>
-            <span class="breadcrumb-separator">/</span>
-            <span class="breadcrumb-current">Who's On Duty</span>
-        </nav>
+<div class="container mx-auto px-4 py-8">
+    <div class="mb-8">
+        <div class="text-sm breadcrumbs mb-4">
+            <ul>
+                <li><a href="{% url 'admin_dashboard' %}" class="link link-primary">Admin Dashboard</a></li>
+                <li>Who's On Duty</li>
+            </ul>
+        </div>
         
-        <div class="flex-between">
+        <div class="flex justify-between items-start">
             <div>
-                <h1 class="page-title">Who's On Duty</h1>
-                <p class="page-subtitle">
+                <h1 class="text-3xl font-bold text-base-content">Who's On Duty</h1>
+                <p class="mt-2 text-base-content opacity-70">
                     {% if current_event %}
                         Current shifts for {{ current_event.name }}
                     {% else %}
                         No active event currently
                     {% endif %}
                 </p>
-                <p class="page-meta">Updated: {{ now|date:"M d, Y g:i A" }}</p>
+                <p class="text-sm opacity-60">Updated: {{ now|date:"M d, Y g:i A" }}</p>
             </div>
             
-            <div class="space-x-3">
-                <button onclick="window.location.reload()" class="btn btn-secondary">
-                    <svg class="icon-sm mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="flex space-x-3">
+                <button onclick="window.location.reload()" class="btn btn-ghost">
+                    <svg class="h-4 w-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
                     </svg>
                     Refresh
                 </button>
                 
                 <a href="{% url 'checkin_dashboard' %}" class="btn btn-success">
-                    <svg class="icon-sm mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="h-4 w-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
                     Check In/Out
@@ -43,8 +44,8 @@
     </div>
 
     {% if not current_event %}
-        <div class="bg-yellow-100 border border-yellow-400 text-yellow-700 px-4 py-3 rounded mb-6">
-            <strong>Notice:</strong> No active event found. Contact an administrator to set up an event.
+        <div class="alert alert-warning mb-6">
+            <span><strong>Notice:</strong> No active event found. Contact an administrator to set up an event.</span>
         </div>
     {% elif shifts_with_volunteers %}
         <!-- Current Shifts -->
@@ -161,17 +162,17 @@
         
     {% else %}
         <!-- No Active Shifts -->
-        <div class="empty-state">
-            <svg class="empty-state-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div class="card bg-base-100 shadow-xl">
+            <div class="card-body text-center py-16">
+                <svg class="h-16 w-16 mx-auto text-base-content opacity-40 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
             </svg>
-            <h3 class="empty-state-title">No shifts currently active</h3>
-            <p class="empty-state-text">
-                There are no shifts running right now. Check back during event hours.
-            </p>
+                <h3 class="text-xl font-semibold text-base-content mb-2">No shifts currently active</h3>
+                <p class="text-base-content opacity-70 mb-6">
+                    There are no shifts running right now. Check back during event hours.
+                </p>
             <div class="mt-6">
-                <a href="{% url 'admin_dashboard' %}" 
-                   class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-purple-600 hover:bg-purple-700">
+                <a href="{% url 'admin_dashboard' %}" class="btn btn-primary">
                     <svg class="h-4 w-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>

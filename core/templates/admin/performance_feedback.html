@@ -3,23 +3,26 @@
 {% block title %}Performance Feedback - Volunteer Management{% endblock %}
 
 {% block content %}
-<div class="page-container">
-    <div class="page-header">
-        <nav class="breadcrumb">
-            <a href="{% url 'admin_dashboard' %}" class="breadcrumb-link">Admin Dashboard</a>
-            <span class="breadcrumb-separator">/</span>
-            <span class="breadcrumb-current">Performance Feedback</span>
-        </nav>
+<div class="container mx-auto px-4 py-8">
+    <div class="mb-8">
+        <div class="text-sm breadcrumbs mb-4">
+            <ul>
+                <li><a href="{% url 'admin_dashboard' %}" class="link link-primary">Admin Dashboard</a></li>
+                <li>Performance Feedback</li>
+            </ul>
+        </div>
         
-        <div>
-            <h1 class="page-title">Performance Feedback</h1>
-            <p class="page-subtitle">
-                {% if current_event %}
-                    Add performance notes for {{ current_event.name }}
-                {% else %}
-                    No active event currently
-                {% endif %}
-            </p>
+        <div class="flex justify-between items-start">
+            <div>
+                <h1 class="text-3xl font-bold text-base-content">Performance Feedback</h1>
+                <p class="mt-2 text-base-content opacity-70">
+                    {% if current_event %}
+                        Add performance notes for {{ current_event.name }}
+                    {% else %}
+                        No active event currently
+                    {% endif %}
+                </p>
+            </div>
         </div>
     </div>
 
@@ -69,14 +72,14 @@
                                 
                                 <div class="meta-row">
                                     <span class="meta-item">
-                                        <svg class="icon-sm mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <svg class="h-4 w-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2-2v2m8 0H8m8 0v2a2 2 0 01-2 2H10a2 2 0 01-2-2V6"></path>
                                         </svg>
                                         {{ enrollment.shift.job.name }}
                                     </span>
                                     
                                     <span class="meta-item">
-                                        <svg class="icon-sm mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <svg class="h-4 w-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                         </svg>
                                         {{ enrollment.shift.start_time|date:"M d, g:i A" }}
@@ -112,12 +115,12 @@
                     {% endfor %}
                 </div>
             {% else %}
-                <div class="card-body empty-state">
-                    <svg class="empty-state-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="card-body text-center py-16">
+                    <svg class="h-16 w-16 mx-auto text-base-content opacity-40 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
                     </svg>
-                    <h3 class="empty-state-title">No volunteer activity yet</h3>
-                    <p class="empty-state-text">No volunteers have checked in for shifts in this team yet.</p>
+                    <h3 class="text-xl font-semibold text-base-content mb-2">No volunteer activity yet</h3>
+                    <p class="text-base-content opacity-70">No volunteers have checked in for shifts in this team yet.</p>
                 </div>
             {% endif %}
         </div>

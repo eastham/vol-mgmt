@@ -1,0 +1,326 @@
+﻿Ch 1. Problem statement / Big picture:
+ Burning Man’s Airport (88NV) needs a volunteer management system.  They engage about 300 volunteers to run their airport, recruited and tracked mostly with spreadsheets.  There is no continuity from year to year, integrations with other systems (ticketing etc) is done by exchanging CSVs, and things are generally arduous.  Mail merges for announcements, scheduling is done with an archaic system called Shiftboard…
+
+
+ While the Airport would probably be willing to pay a few thousand bucks for a new system, there is a larger opportunity in other Burning man departments as well as in the world of volunteer driven / hourly-staffed events in general.  For example, some of burning man’s other departments pay about $4/user/yr for a different, incomplete system.  A few departments use Salesforce which is slow and clunky.  Many other departments use homegrown or manual systems that they dislike, mostly spreadsheet-driven.  There’s probably an opportunity to manage 2000 volunteers just at Burning Man.
+
+
+ Other companies and events could be interested too, and if so, it could make the project more worthwhile from a money POV.
+
+
+Ch 2. Value prop:
+ This system would make volunteer management easy and intuitive, both for organizers as well as the volunteers themselves.  Volunteers will have one landing page to go to to manage applications for teams/roles, onboarding, training, and scheduling.  
+
+
+ For managers, they will have elegant visibility into who’s on the team, how shift allocation is looking, what needs managing on any given day.  And they can easily check volunteers in/out of shifts, take notes relating to performance, and send thank-you notes when appropriate.
+
+
+ Critically, managers and administrators will not have to worry that they will be locked-in to a particular schema or feature set, because this system will be designed with extensibility in mind first.  Also, the primary interface to extensibility will be via NL, with an LLM digesting the current schema and request and generating queries or schema extension database entries as requested.  See Chapter 11 for a little more detail.
+
+
+ Example requests:
+  “Add a custom field to the user to track t-shirt size”
+  “Send an email to all pilots who did > 5 scenic flights last year”
+
+
+Complete list of extensibility options:
+* Custom reports / email recipient lists
+* Custom fields on top of an existing schema
+* Arbitrary schema extensibility
+* rules/automations
+* API (future)
+* Sandboxed execution environment (future)
+
+
+Ch 4. Competition:
+Lots of volunteer management solutions out there.
+Negatives on existing solutions that I’ve looked at:
+* Many focus on fundraising primarily, volunteers second
+* Will always be nervous that it won’t have support for something critical needed by your org, either now or in the future.  Hard to evaluate without building it out, impossible to future proof
+   * (Some do have APIs, to be fair, but that can get slow/clunky/fragile)
+* Database-level access is not simple, except for something like AppSheet which can use spreadsheets and spreadsheet-like things as a backend
+
+
+Specific problems with other systems:
+* Knack’s built-in calendar can only draw events from one table instance at a time.  So if a user is part of two different teams each with their own calendar of shifts, you can’t view everything at a glance (also join objects not supported to help this situation)
+* Salesforce is way too hard and not fun to build for.  Knack easily 10x the speed.  And if we can make it fun for developers like Knack is, all the better.
+* Lots of ad-hoc tasks
+   * Send an email to everyone who (has certain user-defined-schema-characteristcs)
+   * Export everyone to the ticketing system who hasn’t already been exported
+   * See who hasn’t completed their docusign behavioral standards document
+Ch 5. Phases of volunteer management, for reference:
+
+
+1. Intake
+2. Evaluate
+3. Onboard
+   1. Welcoming
+   2. training
+4. Manage
+   1. Integrate with ticketing and resource allocation systems
+   2. file/handle Incident reports, feedback etc
+5. Schedule
+   1. Visible calendar
+   2. Click to sign up for, or cancel shifts
+6. Appreciate
+7. Assess
+
+
+Chapter 6: Nomenclature and data model
+* Customer: An entity that is paying for the app. The top-level container for all other data.
+   * Has many Users, Teams, and Events.
+* * Event: A specific volunteer initiative, project, or gathering that has a defined time frame. This makes the system flexible for organizations that run multiple events per year.
+   * Belongs to one Customer.
+   * Examples: "Burning Man 2025", "Summer Kite Festival", "Fall River Cleanup".
+* * User: An account representing a human, who may or may not be an admin.
+   * Belongs to one Customer.
+   * Attributes: Real name, Playa name, etc.
+   * Has many Participations (linking them to events).
+   * Can be a member of many Teams.
+* * Team: A persistent collection of jobs and users that can exist across multiple events.
+   * Belongs to one Customer.
+   * Examples: "Airport", "Rangers", "Gate Crew".
+   * Has many Jobs. Jobs have one Team.
+   * Can be associated with one or more Events.
+* * Job: A particular role or function within a Team.
+   * Belongs to one Team.
+   * Has many Shifts. A Shift has one Job.
+* * Shift: A job done during a single time range, potentially involving multiple people.
+   * Belongs to one Job.
+   * Crucially, also belongs to one . This links a specific work slot to a specific event.
+* * Participation: A record that links a User to a specific Event, storing all event-specific information about that user. This is the core of the new flexible model.
+   * Belongs to one User.
+   * Belongs to one Event.
+   * Contains event-specific fields:
+      * status (e.g., 'Applied', 'Accepted', 'On-site')
+      * ticketing_status
+      * Planned arrival_date/departure_date
+      * behavioral_standards_signed (boolean)
+      * Fee waiver sent
+   *    * Contains a flexible custom_data field (a JSONField) to hold any arbitrary schema defined by the customer for that event.  See also Chapter 11 below
+* * Enrollment: A single user’s signup to work a particular shift.
+   * Belongs to one Shift.
+   * Belongs to one Participation record. (This is cleaner, as it automatically links the enrollment to both the user and the event).
+
+
+With some additions:
+erDiagram
+   CUSTOMER ||--o{ USER : "has"
+   CUSTOMER ||--o{ TEAM : "has"
+   CUSTOMER ||--o{ EVENT : "has"
+
+
+
+
+   TEAM ||--|{ TEAM_MEMBERSHIP : "has member"
+   USER ||--|{ TEAM_MEMBERSHIP : "is member of"
+
+
+
+
+   TEAM ||--o{ JOB : "defines"
+   JOB ||--o{ SHIFT : "has instances"
+   EVENT ||--o{ SHIFT : "occurs during"
+
+
+   USER ||--o{ PARTICIPATION : "has"
+   EVENT ||--o{ PARTICIPATION : "has"
+
+
+   PARTICIPATION ||--o{ ENROLLMENT : "has"
+   SHIFT ||--o{ ENROLLMENT : "has"
+
+
+   EVENT ||--o{ INCIDENT_REPORT : "has"
+   USER ||--o{ INCIDENT_REPORT : "files"
+   INCIDENT_REPORT }o--o{ USER : "involves"
+
+
+
+
+
+
+  
+
+
+
+Ch 7. Ideal feature set for airport use case
+** = not MVP
+
+
+* App developer setup:
+   * create/delete customers
+* Customer Manager setup:
+   * create/delete Teams
+      * One variable: can users add themselves to this team, or do they need to apply?
+   * Assign managers to own teams
+   * User password reset
+   * Specify custom schema additions **
+* Team admin setup:
+   * Create jobs, select which need approval
+   * Visually create shifts on a calendar
+   * Specify custom schema additions (XXX overlap w/ customer manager?  Need facilities for per-team schemas?) **
+   * Inspect per-user data (past performance records – rolled up across all engagements/years) **
+* User and admin account create/ login
+   * Oauth SSO (Okta)
+   * Collect custom user field data at account-create time (e.g. t-shirt size) **
+   * Account maintenance page (pw change, custom field change, etc)
+   * Photo upload **
+* User pre-event:
+   * Probably a single “home page” with shift signup and shifts currently enrolled on
+   * See what shifts are available (including access-controlled)
+   * Sign up for shifts, remove self from shifts
+      * ical/gcal add link **
+   * Add self or apply to teams
+   * Apply for access-controlled jobs, view status of those applications
+   * Maybe: training for shifts **
+* Team Admin pre-event:
+   * Monitor status of shift signup, which shifts are still unstaffed
+   * Ad-hoc queries: people signed up for too many hours, people over a certain threshold of hours who qualify for certain benefits, exporting CSVs of those people **
+   * Recruiting queries: who worked XXX job last year
+* Customer manager / team admin at time of work:
+   * Check in users to shifts
+   * Show a list of everyone expected to check in around now, allow easy affordance to check them in (single click?) **
+   * Enter performance feedback (attached to engagement)
+   * Re-staff shifts for no-shows 
+   * Show who’s on duty right now **
+* User at time of work:
+   * (no kiosk support initially)
+* Admin post-work:
+   * Send surveys only to those who worked shifts, maybe on a per-team basis
+   * Thank-you notes **
+   * Attach high-level notes to users (do not hire, etc)
+   * * Other ad-hoc capabilities:
+   * Add field to user/job/enrollment schemas: **
+      * User example: t shirt size, certifications held
+      * Job example: 
+   * Send emails to arbitrary groups of people
+   * Export lists of users to other systems (ticketing, payroll etc)
+   * File incident report naming 0-many users
+* Automations should be possible: **
+   * Send an email to admins when an enrollment is added
+   * Send an email to admins when a new user joins a team
+
+
+Ch 8. Example (more complicated) custom schema: pilot data
+
+
+* Attached to a Participation record:
+   * A User ("John Pilot") is linked to the "Burning Man 2025" Event via a Participation record.
+   * That record's custom_data field would contain a JSON object with the pilot-specific schema:
+{
+  "is_pilot": true,
+  "aircraft_operations": 42,
+  "scenic_flights_given": 12,
+  "performance_notes": "Excellent situational awareness."
+}
+   * * Example operations on this data:
+   * Create a report with a ranked list of pilots by # of scenic flights last year:
+      * Query for all Participation records associated with the "Burning Man 2025" Event.
+      * Filter those records where custom_data contains "is_pilot": true.
+      * Sort the results by the scenic_flights_given value within the custom_data field.
+   *    * Send an email to pilots who flew > 0 scenic flights last year:
+      * Perform the same query, filtering where scenic_flights_given > 0.
+      * Gather the User objects associated with each of the resulting Participation records to build the email list.
+   *    * Inspect this data when an admin is inspecting the user in general:
+      * When viewing a User's profile, the system can display a list of all their past Participations. When the admin clicks on the "Burning Man 2025" participation, the UI would neatly display both the standard fields (ticketing status, etc.) and the key-value pairs from the custom_data field.
+
+
+Ch 9. Other features (non-MVP)
+* Upload other documents (professional certifications etc)
+* Have an enrollment state for document review pending and complete
+
+
+
+
+Ch 10. Proposed tech stack 
+Priority 1: modern, responsive UI (example: autocomplete in search box for users)
+Priority 2: easy to code in, less boilerplate the better
+Priority 3: language I like better (Python over JS) 
+Priority 4: AI tools should be able to help me with a lot of the grunt work in the chosen stack.
+
+
+I’m far more skilled in python than JS, so I have chosen Django +HTMX
+
+
+
+
+Ch 11. Sketch of how to store custom fields for easy availability to LLM
+
+
+class CustomFieldDefinition(models.Model):
+    """Defines a custom field created by a customer for a specific event."""
+
+
+    # Who owns this field definition?
+    customer = models.ForeignKey('Customer', on_delete=models.CASCADE)
+    event = models.ForeignKey('Event', on_delete=models.CASCADE)
+
+
+    # What model is this field attached to?
+    # Using Django's ContentType framework is the most flexible way.
+    # This lets you attach custom fields to Participation, User, etc. in the future.
+    target_model = models.ForeignKey(ContentType, on_delete=models.CASCADE)
+
+
+    # The details of the field itself
+    field_name = models.CharField(max_length=100) # e.g., "t_shirt_size"
+    field_type = models.CharField(max_length=20, choices=[
+        ('text', 'Text'),
+        ('number', 'Number'),
+        ('boolean', 'True/False'),
+        ('choice', 'Single Choice')
+    ])
+
+
+
+
+Ch 11.2: sequence of NL query
+
+
+sequenceDiagram
+    participant Browser
+    participant Django View
+    participant PromptBuilder Service
+    participant Database
+    participant LLM API
+
+
+    Browser->>+Django View: POST /nl-query/ ("show me pilots in size L")
+    Django View->>+PromptBuilder Service: build_prompt(user_query, customer, event)
+    
+    Note over PromptBuilder Service,Database: 1. Introspect system models (models.py)
+    PromptBuilder Service->>Database: Query for system schema
+    
+    Note over PromptBuilder Service,Database: 2. Query for user-defined schema
+    PromptBuilder Service->>Database: SELECT * FROM CustomFieldDefinition WHERE event=...
+
+
+    Database-->>-PromptBuilder Service: Return custom fields
+    
+    Note over PromptBuilder Service: 3. Assemble the final prompt text
+    
+    PromptBuilder Service-->>-Django View: Return complete prompt string
+    Django View->>+LLM API: Send combined prompt + user query
+    LLM API-->>-Django View: Return structured JSON query
+    
+    Note over Django View,Database: 4. Validate JSON and build safe query
+    Django View->>Database: Execute final Django ORM query
+    
+    Database-->>-Django View: Return query results (the pilots)
+    Django View-->>-Browser: Return HTTP response with results
+
+
+
+
+Ch 12. ​​Summary of Technical Decisions
+Database & Authentication:
+* PostgreSQL for production-ready JSONField support
+* Basic Django authentication initially (Okta SSO later)
+Development Approach:
+* Start with core models + basic "hello world" volunteer signup flow
+* CSS Framework: tailwind CSS
+* Custom schema: Raw JSON for now, UI validation later
+Data Model Details:
+* TEAM_MEMBERSHIP: Include role-based permissions (admin vs member)
+* Shifts: No maximum capacity (unlimited signup)

@@ -3,195 +3,219 @@
 {% block title %}User Management - Volunteer Management{% endblock %}
 
 {% block content %}
-<div class="page-container">
-    <div class="page-header">
-        <nav class="breadcrumb">
-            <a href="{% url 'admin_dashboard' %}" class="breadcrumb-link">Admin Dashboard</a>
-            <span class="breadcrumb-separator">/</span>
-            <span class="breadcrumb-current">User Management</span>
-        </nav>
+<div class="container mx-auto px-4 py-8">
+    <div class="mb-8">
+        <div class="text-sm breadcrumbs mb-4">
+            <ul>
+                <li><a href="{% url 'admin_dashboard' %}" class="link link-primary">Admin Dashboard</a></li>
+                <li>User Management</li>
+            </ul>
+        </div>
         
-        <div>
-            <h1 class="page-title">User Management</h1>
-            <p class="page-subtitle">Manage volunteer accounts and permissions</p>
+        <div class="flex justify-between items-start">
+            <div>
+                <h1 class="text-3xl font-bold text-base-content">User Management</h1>
+                <p class="mt-2 text-base-content opacity-70">Manage volunteer accounts and permissions</p>
+            </div>
         </div>
     </div>
 
-    <!-- Search and Filters -->
-    <div class="card mb-6">
+    <!-- Search -->
+    <div class="card bg-base-100 shadow-xl mb-6" x-data="{ search: '{{ search|default:'' }}', searching: false }">
         <div class="card-body">
-            <form method="GET" class="form-inline">
-                <div class="form-grid-4">
-                    <div>
-                        <input type="text" name="search" value="{{ search }}" placeholder="Search users..." class="form-input">
-                    </div>
+            <div class="flex items-center space-x-4">
+                <div class="flex-1 relative">
+                    <input type="text" 
+                           x-model="search"
+                           placeholder="Search users by name, email, or playa name..." 
+                           class="input input-bordered w-full"
+                           autocomplete="off"
+                           hx-get="{% url 'user_management' %}"
+                           hx-trigger="input changed delay:300ms from:body"
+                           hx-target="#users-table-container"
+                           hx-include="this"
+                           hx-indicator="#search-spinner"
+                           :name="'search'"
+                           @htmx:before-request="searching = true"
+                           @htmx:after-request="searching = false">
                     
-                    <div>
-                        <select name="team" class="form-select">
-                            <option value="">All teams</option>
-                            {% for team in teams %}
-                            <option value="{{ team.id }}" {% if team.id|stringformat:"s" == team_filter %}selected{% endif %}>
-                                {{ team.name }}
-                            </option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    
-                    <div>
-                        <select name="status" class="form-select">
-                            <option value="">All statuses</option>
-                            <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active Users</option>
-                            <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Inactive Users</option>
-                            <option value="staff" {% if status_filter == 'staff' %}selected{% endif %}>Staff Users</option>
-                            <option value="no_teams" {% if status_filter == 'no_teams' %}selected{% endif %}>No Teams</option>
-                        </select>
-                    </div>
-                    
-                    <div>
-                        <button type="submit" class="btn btn-secondary">Filter</button>
-                        <a href="{% url 'user_management' %}" class="btn btn-secondary">Clear</a>
+                    <!-- Search icon -->
+                    <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                        <svg x-show="!searching" class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                        <div x-show="searching" class="loading loading-spinner loading-sm"></div>
                     </div>
                 </div>
-            </form>
+                
+                <button x-show="search.length > 0" @click="search = ''; $el.closest('div').querySelector('input').dispatchEvent(new Event('input'))" class="btn btn-ghost">
+                    Clear
+                </button>
+            </div>
         </div>
     </div>
 
-    <!-- Users List -->
-    <div class="card">
-        <div class="card-header">
-            <h2 class="table-title">Users ({{ page_obj.paginator.count }})</h2>
-        </div>
+    <!-- Users Table -->
+    <div id="users-table-container">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="table-title">Users ({{ page_obj.paginator.count }})</h2>
+            </div>
         
         {% if page_obj %}
-            <div class="list-divided">
-                {% for user in page_obj %}
-                <div class="list-item">
-                    <div class="flex-between">
-                        <div>
-                            <div class="flex-center space-x-3">
-                                <div class="avatar">
-                                    {% include 'partials/icons.html' with icon='user' class='icon-sm' %}
-                                </div>
-                                
-                                <div>
-                                    <h3 class="card-title">
-                                        {{ user.get_full_name|default:user.username }}
-                                        {% if user.playa_name %}
-                                        <span class="text-gray-500">"{{ user.playa_name }}"</span>
-                                        {% endif %}
-                                    </h3>
-                                    
-                                    <div class="meta-row">
-                                        <span class="meta-item">{{ user.email }}</span>
-                                        <span class="meta-item">@{{ user.username }}</span>
-                                        {% if user.last_login %}
-                                        <span class="meta-item">Last: {{ user.last_login|date:"M d, Y" }}</span>
-                                        {% else %}
-                                        <span class="meta-item">Never logged in</span>
-                                        {% endif %}
+            <div class="overflow-x-auto">
+                <table class="table table-zebra w-full">
+                    <thead>
+                        <tr>
+                            <th>Real Name</th>
+                            <th>Playa Name</th>
+                            <th>Username</th>
+                            <th>Team Membership</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in page_obj %}
+                        <tr>
+                            <td>
+                                <div class="flex items-center space-x-3">
+                                    <div class="avatar placeholder">
+                                        <div class="bg-neutral text-neutral-content rounded-full w-8 h-8">
+                                            <span class="text-xs">{{ user.get_full_name|default:user.username|first|upper }}</span>
+                                        </div>
                                     </div>
-                                    
-                                    <div class="mt-2">
-                                        <span class="meta-item">{{ user.team_count }} team{{ user.team_count|pluralize }}</span>
-                                        <span class="meta-item">{{ user.enrollment_count }} shift{{ user.enrollment_count|pluralize }}</span>
-                                        {% if user.phone %}
-                                        <span class="meta-item">📱 {{ user.phone }}</span>
-                                        {% endif %}
+                                    <div>
+                                        <div class="font-bold">{{ user.get_full_name|default:"No name set" }}</div>
+                                        <div class="text-sm opacity-70">{{ user.email }}</div>
                                     </div>
                                 </div>
-                            </div>
-                        </div>
-                        
-                        <div class="flex-center space-x-3">
-                            <!-- Status Badges -->
-                            {% if user.is_superuser %}
-                            <span class="badge badge-purple">Superuser</span>
-                            {% elif user.is_staff %}
-                            <span class="badge badge-blue">Staff</span>
-                            {% endif %}
-                            
-                            {% if user.is_active %}
-                            <span class="badge badge-success">Active</span>
-                            {% else %}
-                            <span class="badge badge-danger">Inactive</span>
-                            {% endif %}
-                            
-                            <!-- Action Buttons -->
-                            <div class="button-group">
-                                <!-- Activation Toggle -->
-                                {% if user.is_active %}
-                                <form method="POST" style="display: inline;">
-                                    {% csrf_token %}
-                                    <input type="hidden" name="user_id" value="{{ user.id }}">
-                                    <input type="hidden" name="action" value="deactivate">
-                                    <button type="submit" class="btn-sm btn-warning" onclick="return confirm('Deactivate {{ user.username }}?')">
-                                        Deactivate
-                                    </button>
-                                </form>
+                            </td>
+                            <td>
+                                {% if user.playa_name %}
+                                    <span class="badge badge-outline">"{{ user.playa_name }}"</span>
                                 {% else %}
-                                <form method="POST" style="display: inline;">
-                                    {% csrf_token %}
-                                    <input type="hidden" name="user_id" value="{{ user.id }}">
-                                    <input type="hidden" name="action" value="activate">
-                                    <button type="submit" class="btn-sm btn-success">
-                                        Activate
-                                    </button>
-                                </form>
+                                    <span class="text-gray-400">-</span>
                                 {% endif %}
-                                
-                                <!-- Staff Toggle -->
-                                {% if not user.is_superuser %}
-                                    {% if user.is_staff %}
-                                    <form method="POST" style="display: inline;">
-                                        {% csrf_token %}
-                                        <input type="hidden" name="user_id" value="{{ user.id }}">
-                                        <input type="hidden" name="action" value="remove_staff">
-                                        <button type="submit" class="btn-sm btn-secondary">
-                                            Remove Staff
-                                        </button>
-                                    </form>
+                            </td>
+                            <td>
+                                <span class="font-mono">@{{ user.username }}</span>
+                                <div class="text-xs text-gray-500">
+                                    {% if user.last_login %}
+                                        Last: {{ user.last_login|date:"M d, Y" }}
                                     {% else %}
-                                    <form method="POST" style="display: inline;">
-                                        {% csrf_token %}
-                                        <input type="hidden" name="user_id" value="{{ user.id }}">
-                                        <input type="hidden" name="action" value="make_staff">
-                                        <button type="submit" class="btn-sm btn-secondary">
-                                            Make Staff
-                                        </button>
-                                    </form>
+                                        Never logged in
                                     {% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                {% if user.teammembership_set.all %}
+                                    <div class="space-y-1">
+                                        {% for membership in user.teammembership_set.all %}
+                                        <div>
+                                            <span class="badge {% if membership.role == 'lead' %}badge-blue{% elif membership.role == 'admin' %}badge-purple{% else %}badge-gray{% endif %} badge-sm">
+                                                {{ membership.team.name }}
+                                                {% if membership.role != 'member' %}({{ membership.get_role_display }}){% endif %}
+                                            </span>
+                                            {% if not membership.is_approved %}
+                                                <span class="badge badge-warning badge-sm">Pending</span>
+                                            {% endif %}
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                {% else %}
+                                    <span class="text-gray-400">No teams</span>
                                 {% endif %}
-                                
-                                <!-- Password Reset -->
-                                <form method="POST" style="display: inline;">
-                                    {% csrf_token %}
-                                    <input type="hidden" name="user_id" value="{{ user.id }}">
-                                    <input type="hidden" name="action" value="reset_password">
-                                    <button type="submit" class="btn-sm btn-danger" onclick="return confirm('Reset password for {{ user.username }}? A temporary password will be generated.')">
-                                        Reset Password
-                                    </button>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- Team Memberships -->
-                    {% if user.teammembership_set.all %}
-                    <div class="mt-3">
-                        <div class="text-sm text-gray-600 mb-1">Team memberships:</div>
-                        <div class="flex flex-wrap gap-2">
-                            {% for membership in user.teammembership_set.all %}
-                            <span class="badge {% if membership.role == 'lead' %}badge-blue{% elif membership.role == 'admin' %}badge-purple{% else %}badge-gray{% endif %}">
-                                {{ membership.team.name }} 
-                                {% if membership.role != 'member' %}({{ membership.get_role_display }}){% endif %}
-                                {% if not membership.is_approved %} - Pending{% endif %}
-                            </span>
-                            {% endfor %}
-                        </div>
-                    </div>
-                    {% endif %}
-                </div>
-                {% endfor %}
+                            </td>
+                            <td>
+                                <div class="space-y-1">
+                                    {% if user.is_superuser %}
+                                        <span class="badge badge-purple badge-sm">Superuser</span>
+                                    {% elif user.is_staff %}
+                                        <span class="badge badge-info badge-sm">Staff</span>
+                                    {% endif %}
+                                    
+                                    {% if user.is_active %}
+                                        <span class="badge badge-success badge-sm">Active</span>
+                                    {% else %}
+                                        <span class="badge badge-error badge-sm">Inactive</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                <div class="dropdown dropdown-end">
+                                    <div tabindex="0" role="button" class="btn btn-ghost btn-xs">
+                                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01"></path>
+                                        </svg>
+                                    </div>
+                                    <ul tabindex="0" class="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-52">
+                                        <!-- Activation Toggle -->
+                                        <li>
+                                            {% if user.is_active %}
+                                            <form method="POST" class="w-full">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="user_id" value="{{ user.id }}">
+                                                <input type="hidden" name="action" value="deactivate">
+                                                <button type="submit" class="w-full text-left text-warning" onclick="return confirm('Deactivate {{ user.username }}?')">
+                                                    Deactivate User
+                                                </button>
+                                            </form>
+                                            {% else %}
+                                            <form method="POST" class="w-full">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="user_id" value="{{ user.id }}">
+                                                <input type="hidden" name="action" value="activate">
+                                                <button type="submit" class="w-full text-left text-success">
+                                                    Activate User
+                                                </button>
+                                            </form>
+                                            {% endif %}
+                                        </li>
+                                        
+                                        <!-- Staff Toggle -->
+                                        {% if not user.is_superuser %}
+                                        <li>
+                                            {% if user.is_staff %}
+                                            <form method="POST" class="w-full">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="user_id" value="{{ user.id }}">
+                                                <input type="hidden" name="action" value="remove_staff">
+                                                <button type="submit" class="w-full text-left">
+                                                    Remove Staff
+                                                </button>
+                                            </form>
+                                            {% else %}
+                                            <form method="POST" class="w-full">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="user_id" value="{{ user.id }}">
+                                                <input type="hidden" name="action" value="make_staff">
+                                                <button type="submit" class="w-full text-left">
+                                                    Make Staff
+                                                </button>
+                                            </form>
+                                            {% endif %}
+                                        </li>
+                                        {% endif %}
+                                        
+                                        <!-- Password Reset -->
+                                        <li>
+                                            <form method="POST" class="w-full">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="user_id" value="{{ user.id }}">
+                                                <input type="hidden" name="action" value="reset_password">
+                                                <button type="submit" class="w-full text-left text-error" onclick="return confirm('Reset password for {{ user.username }}? A temporary password will be generated.')">
+                                                    Reset Password
+                                                </button>
+                                            </form>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             </div>
             
             <!-- Pagination -->
@@ -213,14 +237,17 @@
             </div>
             {% endif %}
         {% else %}
-            <div class="card-body empty-state">
-                <svg class="empty-state-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="card-body text-center py-16">
+                <svg class="h-16 w-16 mx-auto text-base-content opacity-40 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
                 </svg>
-                <h3 class="empty-state-title">No users found</h3>
-                <p class="empty-state-text">Try adjusting your search or filter criteria.</p>
+                <h3 class="text-xl font-semibold text-base-content mb-2">No users found</h3>
+                <p class="text-base-content opacity-70">Try adjusting your search or filter criteria.</p>
             </div>
         {% endif %}
+        </div>
     </div>
 </div>
+
+<!-- Modern JavaScript with Alpine.js + HTMX - no custom JavaScript needed! -->
 {% endblock %}

@@ -130,14 +130,82 @@ def volunteer_dashboard(request):
             'enrollment': enrollment
         })
     
+    # Calculate dashboard stats
+    my_teams = TeamMembership.objects.filter(
+        user=request.user,
+        is_approved=True
+    ).select_related('team')
+    
+    total_hours = 0
+    if participation:
+        completed_enrollments = Enrollment.objects.filter(
+            participation=participation,
+            status='completed'
+        ).select_related('shift')
+        
+        for enrollment in completed_enrollments:
+            if enrollment.shift.start_time and enrollment.shift.end_time:
+                duration = enrollment.shift.end_time - enrollment.shift.start_time
+                total_hours += duration.total_seconds() / 3600
+    
     context = {
         'current_event': current_event,
         'available_shifts': shifts_with_status,
-        'user_enrollments': user_enrollments,
+        'my_enrollments': user_enrollments,
+        'my_teams': my_teams,
         'participation': participation,
+        'total_hours': total_hours,
     }
     
     return render(request, 'volunteer_dashboard.html', context)
+
+
+@login_required
+def dashboard_stats(request):
+    """HTMX endpoint to refresh dashboard stats"""
+    current_event = Event.objects.filter(is_active=True).first()
+    
+    # Get user's participation and calculate stats
+    participation = None
+    my_enrollments = []
+    my_teams = []
+    total_hours = 0
+    
+    if current_event:
+        participation = Participation.objects.filter(
+            user=request.user,
+            event=current_event
+        ).first()
+        
+        if participation:
+            my_enrollments = Enrollment.objects.filter(
+                participation=participation
+            ).select_related('shift__job__team').order_by('shift__start_time')
+            
+            # Calculate total hours
+            completed_enrollments = Enrollment.objects.filter(
+                participation=participation,
+                status='completed'
+            ).select_related('shift')
+            
+            for enrollment in completed_enrollments:
+                if enrollment.shift.start_time and enrollment.shift.end_time:
+                    duration = enrollment.shift.end_time - enrollment.shift.start_time
+                    total_hours += duration.total_seconds() / 3600
+    
+    my_teams = TeamMembership.objects.filter(
+        user=request.user,
+        is_approved=True
+    ).select_related('team')
+    
+    context = {
+        'total_hours': total_hours,
+        'my_enrollments': my_enrollments,
+        'my_teams': my_teams,
+        'participation': participation,
+    }
+    
+    return render(request, 'partials/dashboard_stats.html', context)
 
 
 @login_required
@@ -346,6 +414,10 @@ def user_profile(request):
     from django.contrib.auth.forms import PasswordChangeForm
     from django.contrib.auth import update_session_auth_hash
     
+    # Initialize forms
+    form = UserProfileForm(instance=request.user)
+    password_form = PasswordChangeForm(request.user)
+    
     if request.method == 'POST':
         form_type = request.POST.get('form_type')
         
@@ -357,15 +429,12 @@ def user_profile(request):
                 return redirect('user_profile')
         
         elif form_type == 'password':
-            form = PasswordChangeForm(request.user, request.POST)
-            if form.is_valid():
-                user = form.save()
+            password_form = PasswordChangeForm(request.user, request.POST)
+            if password_form.is_valid():
+                user = password_form.save()
                 update_session_auth_hash(request, user)
                 messages.success(request, 'Password changed successfully.')
                 return redirect('user_profile')
-    else:
-        form = UserProfileForm(instance=request.user)
-        password_form = PasswordChangeForm(request.user)
     
     # Get user stats
     my_teams = TeamMembership.objects.filter(user=request.user, is_approved=True)

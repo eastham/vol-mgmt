@@ -3,167 +3,71 @@
 {% block title %}{{ team.name }} Admin - Volunteer Management{% endblock %}
 
 {% block content %}
-<div class="page-container">
-    <div class="page-header">
-        <nav class="breadcrumb">
-            <a href="{% url 'admin_dashboard' %}" class="breadcrumb-link">Admin Dashboard</a>
-            <span class="breadcrumb-separator">/</span>
-            <span class="breadcrumb-current">{{ team.name }}</span>
-        </nav>
+<div class="container mx-auto px-4 py-8">
+    <div class="mb-8">
+        <div class="text-sm breadcrumbs mb-4">
+            <ul>
+                <li><a href="{% url 'admin_dashboard' %}" class="link link-primary">Admin Dashboard</a></li>
+                <li>{{ team.name }}</li>
+            </ul>
+        </div>
         
-        <div class="flex-between">
+        <div class="flex justify-between items-start">
             <div>
-                <h1 class="page-title">{{ team.name }}</h1>
-                <p class="page-subtitle">{{ team.description }}</p>
+                <h1 class="text-3xl font-bold text-base-content">{{ team.name }}</h1>
+                <p class="mt-2 text-base-content opacity-70">{{ team.description }}</p>
                 {% if current_event %}
-                    <p class="page-meta mt-1">{{ current_event.name }}</p>
+                    <p class="text-sm opacity-60 mt-1">{{ current_event.name }}</p>
                 {% endif %}
             </div>
             
-            <div class="space-x-3">
-                <a href="{% url 'manage_jobs' team.id %}" class="btn btn-primary">
-                    <svg class="icon-sm mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2-2v2m8 0H8m8 0v2a2 2 0 01-2 2H10a2 2 0 01-2-2V6"></path>
-                    </svg>
-                    Manage Jobs
-                </a>
+            <div class="flex space-x-2">
+                <div class="tooltip tooltip-bottom" data-tip="Manage Jobs">
+                    <a href="{% url 'manage_jobs' team.id %}" class="btn btn-circle btn-primary">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2-2v2m8 0H8m8 0v2a2 2 0 01-2 2H10a2 2 0 01-2-2V6"></path>
+                        </svg>
+                    </a>
+                </div>
                 
-                <a href="{% url 'manage_shifts' team.id %}" class="btn btn-info">
-                    <svg class="icon-sm mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3a1 1 0 011-1h6a1 1 0 011 1v4h3a1 1 0 011 1v9a1 1 0 01-1 1H5a1 1 0 01-1-1V8a1 1 0 011-1h3z"></path>
-                    </svg>
-                    Manage Shifts
-                </a>
+                <div class="tooltip tooltip-bottom" data-tip="Manage Shifts">
+                    <a href="{% url 'manage_shifts' team.id %}" class="btn btn-circle btn-secondary">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3a1 1 0 011-1h6a1 1 0 011 1v4h3a1 1 0 011 1v9a1 1 0 01-1 1H5a1 1 0 01-1-1V8a1 1 0 011-1h3z"></path>
+                        </svg>
+                    </a>
+                </div>
             </div>
         </div>
     </div>
 
     <!-- Stats Overview -->
-    <div class="card-grid-5 mb-8">
-        <div class="stat-card">
-            <div class="stat-card-content">
-                <div class="flex-center">
-                    <div class="stat-card-icon">
-                        <svg class="icon-lg text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
-                        </svg>
-                    </div>
-                    <div class="stat-card-body">
-                        <dt class="stat-label">Team Members</dt>
-                        <dd class="stat-value">{{ total_members }}</dd>
-                    </div>
-                </div>
-            </div>
-        </div>
+    <div class="stats stats-vertical lg:stats-horizontal shadow mb-8 w-full">
+        {% include 'components/stat.html' with title="Team Members" value=total_members color="secondary" icon='<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>' %}
+        
+        {% include 'components/stat.html' with title="Pending Members" value=pending_members color="warning" icon='<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>' %}
+        
+        {% include 'components/stat.html' with title="Jobs" value=total_jobs color="info" icon='<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2-2v2m8 0H8m8 0v2a2 2 0 01-2 2H10a2 2 0 01-2-2V6"></path>' %}
+        
+        {% include 'components/stat.html' with title="Staffed Shifts" value=staffed_shifts color="success" icon='<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>' %}
+        
+        {% include 'components/stat.html' with title="Unstaffed" value=unstaffed_shifts color="error" icon='<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.864-.833-2.634 0L4.18 16.5c-.77.833.192 2.5 1.732 2.5z"></path>' %}
+    </div>
 
-        <div class="stat-card">
-            <div class="stat-card-content">
-                <div class="flex-center">
-                    <div class="stat-card-icon">
-                        <svg class="icon-lg text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                        </svg>
-                    </div>
-                    <div class="stat-card-body">
-                        <dt class="stat-label">Pending Members</dt>
-                        <dd class="stat-value">{{ pending_members }}</dd>
-                    </div>
-                </div>
-            </div>
+    <!-- Team Calendar -->
+    <div class="card mb-8">
+        <div class="card-header">
+            <h2 class="table-title">Team Shifts Calendar</h2>
         </div>
-
-        <div class="stat-card">
-            <div class="stat-card-content">
-                <div class="flex-center">
-                    <div class="stat-card-icon">
-                        <svg class="icon-lg text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2-2v2m8 0H8m8 0v2a2 2 0 01-2 2H10a2 2 0 01-2-2V6"></path>
-                        </svg>
-                    </div>
-                    <div class="stat-card-body">
-                        <dt class="stat-label">Jobs</dt>
-                        <dd class="stat-value">{{ total_jobs }}</dd>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="stat-card">
-            <div class="stat-card-content">
-                <div class="flex-center">
-                    <div class="stat-card-icon">
-                        <svg class="icon-lg text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
-                        </svg>
-                    </div>
-                    <div class="stat-card-body">
-                        <dt class="stat-label">Staffed Shifts</dt>
-                        <dd class="stat-value">{{ staffed_shifts }}</dd>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="stat-card">
-            <div class="stat-card-content">
-                <div class="flex-center">
-                    <div class="stat-card-icon">
-                        <svg class="icon-lg text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.864-.833-2.634 0L4.18 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
-                        </svg>
-                    </div>
-                    <div class="stat-card-body">
-                        <dt class="stat-label">Unstaffed</dt>
-                        <dd class="stat-value">{{ unstaffed_shifts }}</dd>
-                    </div>
-                </div>
-            </div>
+        <div class="card-body">
+            <div id="team-calendar"></div>
         </div>
     </div>
 
     <!-- Quick Actions -->
-    <div class="card-grid-4 mb-8">
-        <a href="{% url 'checkin_dashboard' %}" class="action-card action-card-green">
-            <div class="action-card-text">
-                <svg class="action-card-icon mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                </svg>
-                <h3 class="action-card-title">Check In/Out</h3>
-                <p class="action-card-subtitle">Manage attendance</p>
-            </div>
-        </a>
-        
-        <a href="{% url 'duty_tracker' %}" class="action-card action-card-blue">
-            <div class="action-card-text">
-                <svg class="action-card-icon mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
-                </svg>
-                <h3 class="action-card-title">Who's On Duty</h3>
-                <p class="action-card-subtitle">Current shifts</p>
-            </div>
-        </a>
-        
-        <a href="{% url 'calendar_signup' %}" class="action-card action-card-purple">
-            <div class="action-card-text">
-                <svg class="action-card-icon mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                </svg>
-                <h3 class="action-card-title">View Calendar</h3>
-                <p class="action-card-subtitle">See all shifts</p>
-            </div>
-        </a>
-        
-        <a href="{% url 'team_membership' team.id %}" class="action-card action-card-orange">
-            <div class="action-card-text">
-                <svg class="action-card-icon mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
-                </svg>
-                <h3 class="action-card-title">Team Members</h3>
-                <p class="action-card-subtitle">Manage membership</p>
-            </div>
-        </a>
-    </div>
+    {% url 'checkin_dashboard' as checkin_url %}
+    {% url 'team_membership' team.id as team_membership_url %}
+    {% include 'components/action_grid.html' with actions=team_actions %}
 
     <!-- Recent Activity / Next Steps -->
     <div class="card">
@@ -268,4 +172,87 @@
         </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const calendarEl = document.getElementById('team-calendar');
+    
+    // Initialize FullCalendar for team view
+    const calendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: 'timeGridWeek',
+        headerToolbar: {
+            left: 'prev,next today',
+            center: 'title',
+            right: 'dayGridMonth,timeGridWeek,timeGridDay'
+        },
+        height: 600,
+        eventDisplay: 'block',
+        allDaySlot: false,
+        slotMinTime: '06:00:00',
+        slotMaxTime: '24:00:00',
+        eventDidMount: function(info) {
+            // Customize event appearance based on staffing status
+            const event = info.event;
+            const element = info.el;
+            
+            if (event.extendedProps.is_full) {
+                element.style.backgroundColor = '#10B981'; // Green for full
+                element.style.borderColor = '#059669';
+            } else if (event.extendedProps.enrollment_count > 0) {
+                element.style.backgroundColor = '#F59E0B'; // Yellow for partially staffed
+                element.style.borderColor = '#D97706';
+            } else {
+                element.style.backgroundColor = '#EF4444'; // Red for unstaffed
+                element.style.borderColor = '#DC2626';
+            }
+            
+            // Add staffing info to title
+            const staffingText = event.extendedProps.max_volunteers 
+                ? `${event.extendedProps.enrollment_count}/${event.extendedProps.max_volunteers}`
+                : `${event.extendedProps.enrollment_count}`;
+            element.querySelector('.fc-event-title').innerHTML += `<br><small>(${staffingText})</small>`;
+        },
+        events: function(fetchInfo, successCallback, failureCallback) {
+            loadTeamCalendarEvents(fetchInfo, successCallback, failureCallback);
+        }
+    });
+
+    calendar.render();
+
+    async function loadTeamCalendarEvents(fetchInfo, successCallback, failureCallback) {
+        try {
+            const url = new URL('{% url "calendar_shifts" %}', window.location.origin);
+            
+            url.searchParams.append('start', fetchInfo.startStr);
+            url.searchParams.append('end', fetchInfo.endStr);
+            url.searchParams.append('team_id', '{{ team.id }}'); // Filter by current team
+            
+            const response = await fetch(url);
+            const data = await response.json();
+            
+            const events = data.shifts.map(shift => ({
+                id: shift.id,
+                title: shift.job_name,
+                start: shift.start_datetime,
+                end: shift.end_datetime,
+                extendedProps: {
+                    job_name: shift.job_name,
+                    team_name: shift.team_name,
+                    location: shift.location,
+                    enrollment_count: shift.enrollment_count,
+                    max_volunteers: shift.max_volunteers,
+                    is_full: shift.is_full,
+                    volunteers: shift.volunteers || []
+                }
+            }));
+            
+            successCallback(events);
+        } catch (error) {
+            console.error('Error loading team calendar events:', error);
+            failureCallback(error);
+        }
+    }
+});
+</script>
+
 {% endblock %}

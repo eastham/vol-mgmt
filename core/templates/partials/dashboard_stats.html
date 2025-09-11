@@ -1,0 +1,31 @@
+        <div class="stat bg-base-100 shadow">
+            <div class="stat-figure text-secondary">
+                {% include 'components/icons.html' with icon='clock' class='w-8 h-8' %}
+            </div>
+            <div class="stat-title">Total Hours</div>
+            <div class="stat-value text-secondary">{{ total_hours|floatformat:1 }}</div>
+        </div>
+        
+        <div class="stat bg-base-100 shadow">
+            <div class="stat-figure text-primary">
+                {% include 'components/icons.html' with icon='dashboard' class='w-8 h-8' %}
+            </div>
+            <div class="stat-title">Shifts Signed Up</div>
+            <div class="stat-value text-primary">{{ my_enrollments|length }}</div>
+        </div>
+        
+        <div class="stat bg-base-100 shadow">
+            <div class="stat-figure text-accent">
+                {% include 'components/icons.html' with icon='users' class='w-8 h-8' %}
+            </div>
+            <div class="stat-title">My Teams</div>
+            <div class="stat-value text-accent">{{ my_teams|length }}</div>
+        </div>
+        
+        <div class="stat bg-base-100 shadow">
+            <div class="stat-figure text-success">
+                {% include 'components/icons.html' with icon='checkmark-circle' class='w-8 h-8' %}
+            </div>
+            <div class="stat-title">Status</div>
+            <div class="stat-value text-success">{{ participation.get_status_display|default:"Active" }}</div>
+        </div>

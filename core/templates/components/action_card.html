@@ -1,0 +1,15 @@
+<a href="{{ url }}" class="card bg-base-100 shadow-xl hover:shadow-2xl transition-shadow">
+    <div class="card-body items-center text-center">
+        {% if icon %}
+        <div class="w-12 h-12 bg-{{ color|default:'primary' }}/10 rounded-full flex items-center justify-center mb-4">
+            <svg class="w-6 h-6 text-{{ color|default:'primary' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                {{ icon|safe }}
+            </svg>
+        </div>
+        {% endif %}
+        <h2 class="card-title text-lg">{{ title }}</h2>
+        {% if subtitle %}
+        <p class="text-base-content/70 text-sm">{{ subtitle }}</p>
+        {% endif %}
+    </div>
+</a>

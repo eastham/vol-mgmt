@@ -11,7 +11,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.contrib.messages import get_messages
 
-from .models import (
+from core.models import (
     Customer, Team, Event, Job, Shift, TeamMembership, 
     Participation, Enrollment
 )
